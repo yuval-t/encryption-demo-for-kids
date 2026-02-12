@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hebrew Transformation Table Cipher</title>
+  <style>
+    :root {
+      --bg-a: #fff7e1;
+      --bg-b: #dff8ff;
+      --ink: #1b2430;
+      --muted: #596271;
+      --panel: rgba(255, 255, 255, 0.9);
+      --accent: #0f8b78;
+      --accent-dark: #0b6f60;
+      --edge: rgba(23, 45, 79, 0.16);
+      --shadow: 0 18px 42px rgba(29, 43, 75, 0.18);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Rubik", "Heebo", "Noto Sans Hebrew", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% 18%, rgba(255, 202, 77, 0.26) 0%, transparent 34%),
+        radial-gradient(circle at 82% 9%, rgba(73, 198, 236, 0.24) 0%, transparent 40%),
+        linear-gradient(135deg, var(--bg-a), var(--bg-b));
+      padding: 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .app {
+      width: min(1120px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+      padding: clamp(16px, 2.8vw, 28px);
+      animation: liftIn 420ms ease-out both;
+    }
+
+    @keyframes liftIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      letter-spacing: 0.01em;
+    }
+
+    .sub {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .group {
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(235, 246, 255, 0.72));
+      padding: 12px;
+    }
+
+    .group-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label {
+      font-weight: 640;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      background: #fff;
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    input[type="text"] {
+      min-width: min(640px, 100%);
+      width: min(100%, 680px);
+      font-size: 1rem;
+      padding: 8px 10px;
+      letter-spacing: 0.02em;
+    }
+
+    input[type="range"] {
+      width: min(320px, 100%);
+      accent-color: var(--accent);
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font: inherit;
+      font-weight: 640;
+      cursor: pointer;
+      transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 139, 120, 0.25);
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    button.ghost {
+      background: #ebf2f9;
+      color: #1c2c3f;
+    }
+
+    button.ghost:hover {
+      background: #dfe8f3;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hint.bad {
+      color: #b64040;
+      font-weight: 620;
+    }
+
+    .hint.good {
+      color: #14795f;
+      font-weight: 620;
+    }
+
+    .speed-pill {
+      font-weight: 700;
+      background: #e8f7f3;
+      color: #0c6f60;
+      border: 1px solid rgba(12, 111, 96, 0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.9rem;
+    }
+
+    .board {
+      position: relative;
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255, 255, 255, 0.95), transparent 36%),
+        linear-gradient(165deg, #f8fbff, #e8f3ff 58%, #f1fbf8);
+      padding: 12px;
+      animation: boardBreath 8s ease-in-out infinite;
+    }
+
+    @keyframes boardBreath {
+      0% {
+        box-shadow: inset 0 0 0 0 rgba(109, 172, 255, 0.08);
+      }
+      50% {
+        box-shadow: inset 0 0 0 8px rgba(109, 172, 255, 0.05);
+      }
+      100% {
+        box-shadow: inset 0 0 0 0 rgba(109, 172, 255, 0.08);
+      }
+    }
+
+    .row-labels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: #405572;
+      font-weight: 700;
+      font-size: 0.93rem;
+    }
+
+    .row-labels span {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(43, 68, 97, 0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      width: fit-content;
+    }
+
+    .map-rows {
+      display: grid;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .map-row {
+      display: grid;
+      grid-template-columns: repeat(22, minmax(30px, 1fr));
+      min-width: 760px;
+      gap: 6px;
+      direction: rtl;
+      align-items: center;
+    }
+
+    .map-cell {
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 58, 91, 0.2);
+      background: rgba(255, 255, 255, 0.8);
+      display: grid;
+      place-items: center;
+      font-size: 1.16rem;
+      font-weight: 680;
+      color: #1f324f;
+      user-select: none;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .map-cell.active-source {
+      background: rgba(70, 131, 255, 0.2);
+      box-shadow: 0 0 0 3px rgba(70, 131, 255, 0.22);
+      transform: scale(1.06);
+    }
+
+    .map-cell.active-target {
+      background: rgba(22, 182, 138, 0.22);
+      box-shadow: 0 0 0 3px rgba(22, 182, 138, 0.22);
+      transform: scale(1.08);
+    }
+
+    .map-cell.burst {
+      animation: targetBurst 560ms cubic-bezier(0.2, 0.86, 0.2, 1);
+    }
+
+    .map-arrow-row {
+      min-width: 760px;
+      gap: 6px;
+    }
+
+    .map-arrow-cell {
+      min-height: 24px;
+      display: grid;
+      place-items: center;
+      color: #7085a0;
+      font-size: 1.06rem;
+      font-weight: 700;
+      user-select: none;
+      transition: transform 180ms ease, color 180ms ease, text-shadow 180ms ease;
+    }
+
+    .map-arrow-cell.active-link {
+      color: #0f8b78;
+      text-shadow: 0 0 10px rgba(29, 188, 148, 0.45);
+      transform: scale(1.2);
+    }
+
+    @keyframes targetBurst {
+      0% {
+        transform: scale(1);
+      }
+      40% {
+        transform: scale(1.42);
+        filter: drop-shadow(0 0 12px rgba(80, 145, 255, 0.58));
+      }
+      100% {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 0 rgba(80, 145, 255, 0));
+      }
+    }
+
+    .flow-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .flow-path {
+      fill: none;
+      stroke: url(#flowGradient);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 10 10;
+      opacity: 0;
+      filter: drop-shadow(0 0 7px rgba(54, 136, 250, 0.55));
+    }
+
+    .flow-path.active {
+      animation: flowPulse var(--path-dur, 900ms) ease-out;
+    }
+
+    @keyframes flowPulse {
+      0% {
+        opacity: 0;
+        stroke-dashoffset: 50;
+      }
+      30% {
+        opacity: 0.95;
+      }
+      100% {
+        opacity: 0;
+        stroke-dashoffset: -30;
+      }
+    }
+
+    .flow-orb {
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+
+    .flow-orb.visible {
+      opacity: 1;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 132px;
+      resize: vertical;
+      padding: 11px;
+      font-size: 1.04rem;
+      line-height: 1.5;
+    }
+
+    .meta {
+      margin-top: 8px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.94rem;
+    }
+
+    .transfer-stack .box-label {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .transfer-stack textarea {
+      min-height: 140px;
+    }
+
+    .between-actions {
+      margin: 12px 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .direction-btn {
+      min-width: 190px;
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .direction-btn .arrow {
+      font-size: 1.08rem;
+      margin-inline-start: 6px;
+    }
+
+    .fly-letter {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 50;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 63, 107, 0.2);
+      background: rgba(255, 255, 255, 0.95);
+      color: #1d4f9c;
+      font-weight: 700;
+      font-size: 1.35rem;
+      padding: 4px 10px;
+      transform: translate(-50%, -50%) translate(0, 0) scale(1);
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 10px 24px rgba(21, 52, 95, 0.22);
+    }
+
+    .fly-letter.go {
+      animation: flyGlyph var(--dur, 900ms) cubic-bezier(0.18, 0.79, 0.2, 1) forwards;
+    }
+
+    @keyframes flyGlyph {
+      0% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(1);
+        opacity: 0;
+      }
+      18% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(2.1);
+        opacity: 1;
+      }
+      60% {
+        transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.6), calc((var(--dy) * 0.6) - var(--arc))) scale(1.18);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.68);
+        opacity: 0.08;
+      }
+    }
+
+    .impact {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 52;
+      background: radial-gradient(circle, rgba(97, 186, 255, 0.95), rgba(97, 186, 255, 0));
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: impact 460ms ease-out forwards;
+    }
+
+    @keyframes impact {
+      0% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(0.3);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.5);
+      }
+    }
+
+    @media (max-width: 820px) {
+      input[type="text"] {
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Hebrew Transformation Table Cipher</h1>
+    <p class="sub">
+      A substitution-table one-page app: each Hebrew letter maps to another letter using the table below. Final letters (<strong>ךםןףץ</strong>) are normalized as (<strong>כמנפצ</strong>) during transformation.
+    </p>
+
+    <section class="grid">
+      <div class="group">
+        <div class="group-title">Transformation Table</div>
+        <div class="row">
+          <label for="mappingInput">Cipher row (22 unique Hebrew letters):</label>
+          <input id="mappingInput" dir="rtl" type="text" value="תשרקצפעסנמלכיטחזוהדגבא" spellcheck="false" />
+          <button id="applyMapBtn" class="ghost" type="button">Apply Table</button>
+          <button id="atbashBtn" class="ghost" type="button">Atbash</button>
+          <button id="identityBtn" class="ghost" type="button">Identity</button>
+          <button id="randomBtn" class="ghost" type="button">Random</button>
+        </div>
+        <div id="mapStatus" class="hint">Provide exactly 22 unique Hebrew letters from א..ת.</div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">Controls</div>
+        <div class="row">
+          <button id="copyBtn" class="ghost" type="button">Copy Last Result</button>
+          <button id="clearBtn" class="ghost" type="button">Clear</button>
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <label for="speedRange">Animation speed:</label>
+          <span class="hint">Instant</span>
+          <input id="speedRange" type="range" min="0" max="100" value="46" />
+          <span class="hint">Slow</span>
+          <span id="speedPill" class="speed-pill">Balanced</span>
+        </div>
+      </div>
+
+      <div class="group board" id="tableBoard" aria-label="Animated transformation table">
+        <div class="row-labels">
+          <span>Source Alphabet</span>
+          <span>Transforms To</span>
+          <span>Cipher Alphabet</span>
+        </div>
+        <svg class="flow-layer" id="flowLayer" aria-hidden="true">
+          <defs>
+            <linearGradient id="flowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgba(67, 138, 255, 0.24)"></stop>
+              <stop offset="40%" stop-color="rgba(93, 216, 255, 0.95)"></stop>
+              <stop offset="100%" stop-color="rgba(18, 205, 152, 0.33)"></stop>
+            </linearGradient>
+          </defs>
+          <path id="flowPath" class="flow-path"></path>
+          <circle id="flowOrb" class="flow-orb" r="6" fill="rgba(84,176,255,0.98)"></circle>
+        </svg>
+        <div class="map-rows">
+          <div id="plainRow" class="map-row" dir="rtl"></div>
+          <div id="arrowRow" class="map-row map-arrow-row" dir="rtl"></div>
+          <div id="cipherRow" class="map-row" dir="rtl"></div>
+        </div>
+      </div>
+
+      <div class="group transfer-stack">
+        <label class="box-label" for="inputText">Top textbox (source for encrypt, destination for decrypt)</label>
+        <textarea id="inputText" dir="rtl" placeholder="טקסט עליון..."></textarea>
+
+        <div class="between-actions">
+          <button id="encryptBtn" class="primary direction-btn" type="button">Encrypt <span class="arrow">↓</span></button>
+          <button id="decryptBtn" class="primary direction-btn" type="button">Decrypt <span class="arrow">↑</span></button>
+        </div>
+
+        <label class="box-label" for="outputText">Bottom textbox (destination for encrypt, source for decrypt)</label>
+        <textarea id="outputText" dir="rtl" placeholder="טקסט תחתון..."></textarea>
+
+        <div class="meta">
+          <span id="statusText">Ready</span>
+          <span id="countText">Changed letters: 0</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ALPHABET = [..."אבגדהוזחטיכלמנסעפצקרשת"];
+    const DEFAULT_MAPPING = [..."תשרקצפעסנמלכיטחזוהדגבא"];
+
+    const FINAL_TO_NORMAL = {
+      "ך": "כ",
+      "ם": "מ",
+      "ן": "נ",
+      "ף": "פ",
+      "ץ": "צ"
+    };
+
+    const NORMAL_TO_FINAL = {
+      "כ": "ך",
+      "מ": "ם",
+      "נ": "ן",
+      "פ": "ף",
+      "צ": "ץ"
+    };
+
+    const alphabetSet = new Set(ALPHABET);
+
+    const mappingInputEl = document.getElementById("mappingInput");
+    const mapStatusEl = document.getElementById("mapStatus");
+    const applyMapBtn = document.getElementById("applyMapBtn");
+    const atbashBtn = document.getElementById("atbashBtn");
+    const identityBtn = document.getElementById("identityBtn");
+    const randomBtn = document.getElementById("randomBtn");
+
+    const encryptBtn = document.getElementById("encryptBtn");
+    const decryptBtn = document.getElementById("decryptBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const speedRangeEl = document.getElementById("speedRange");
+    const speedPillEl = document.getElementById("speedPill");
+
+    const tableBoardEl = document.getElementById("tableBoard");
+    const plainRowEl = document.getElementById("plainRow");
+    const arrowRowEl = document.getElementById("arrowRow");
+    const cipherRowEl = document.getElementById("cipherRow");
+    const flowLayerEl = document.getElementById("flowLayer");
+    const flowPathEl = document.getElementById("flowPath");
+    const flowOrbEl = document.getElementById("flowOrb");
+
+    const inputTextEl = document.getElementById("inputText");
+    const outputTextEl = document.getElementById("outputText");
+    const statusTextEl = document.getElementById("statusText");
+    const countTextEl = document.getElementById("countText");
+
+    let mappingRow = [...DEFAULT_MAPPING];
+    let plainToCipher = new Map();
+    let cipherToPlain = new Map();
+    let cipherIndexByLetter = new Map();
+    let plainCells = [];
+    let arrowCells = [];
+    let cipherCells = [];
+    let activeSourceCell = null;
+    let activeArrowCell = null;
+    let activeTargetCell = null;
+    let runToken = 0;
+    let pathToken = 0;
+    let lastResultFieldEl = outputTextEl;
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function normalizeFinalLetter(char) {
+      return FINAL_TO_NORMAL[char] || char;
+    }
+
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function parseSpeedProfile() {
+      const v = Number.parseInt(speedRangeEl.value, 10) || 0;
+
+      if (v <= 0) {
+        return {
+          instant: true,
+          label: "Instant",
+          beamMs: 0,
+          flyMs: 0,
+          stepGapMs: 0
+        };
+      }
+
+      const factor = v / 100;
+      let label = "Fast";
+      if (v >= 80) {
+        label = "Very Slow";
+      } else if (v >= 60) {
+        label = "Slow";
+      } else if (v >= 40) {
+        label = "Balanced";
+      }
+
+      return {
+        instant: false,
+        label,
+        beamMs: Math.round(140 + (factor * 980)),
+        flyMs: Math.round(220 + (factor * 1180)),
+        stepGapMs: Math.round(10 + (factor * 120))
+      };
+    }
+
+    function refreshSpeedPill() {
+      const profile = parseSpeedProfile();
+      speedPillEl.textContent = profile.label;
+    }
+
+    function setMapStatus(message, tone = "neutral") {
+      mapStatusEl.textContent = message;
+      mapStatusEl.className = "hint";
+
+      if (tone === "bad") {
+        mapStatusEl.classList.add("bad");
+      }
+
+      if (tone === "good") {
+        mapStatusEl.classList.add("good");
+      }
+    }
+
+    function clearHighlights() {
+      if (activeSourceCell) {
+        activeSourceCell.classList.remove("active-source");
+      }
+      if (activeArrowCell) {
+        activeArrowCell.classList.remove("active-link");
+      }
+      if (activeTargetCell) {
+        activeTargetCell.classList.remove("active-target", "burst");
+      }
+      activeSourceCell = null;
+      activeArrowCell = null;
+      activeTargetCell = null;
+    }
+
+    function hideFlow() {
+      flowPathEl.classList.remove("active");
+      flowPathEl.removeAttribute("d");
+      flowOrbEl.classList.remove("visible");
+    }
+
+    function validateMappingText(text) {
+      const chars = [...text]
+        .map((char) => normalizeFinalLetter(char))
+        .filter((char) => alphabetSet.has(char));
+
+      if (chars.length !== ALPHABET.length) {
+        return { ok: false, reason: "Need exactly 22 Hebrew letters (א..ת)." };
+      }
+
+      const unique = new Set(chars);
+      if (unique.size !== ALPHABET.length) {
+        return { ok: false, reason: "Each letter must appear once (no duplicates)." };
+      }
+
+      return { ok: true, chars };
+    }
+
+    function shuffleAlphabet() {
+      const arr = [...ALPHABET];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function rebuildMaps() {
+      plainToCipher = new Map();
+      cipherToPlain = new Map();
+      cipherIndexByLetter = new Map();
+
+      for (let i = 0; i < ALPHABET.length; i += 1) {
+        const plain = ALPHABET[i];
+        const cipher = mappingRow[i];
+        plainToCipher.set(plain, cipher);
+        cipherToPlain.set(cipher, plain);
+        cipherIndexByLetter.set(cipher, i);
+      }
+    }
+
+    function setMapping(chars, announce = true) {
+      mappingRow = [...chars];
+      mappingInputEl.value = mappingRow.join("");
+      rebuildMaps();
+      renderRows();
+
+      if (announce) {
+        setMapStatus("Transformation table updated.", "good");
+      }
+    }
+
+    function createCell(letter) {
+      const cell = document.createElement("div");
+      cell.className = "map-cell";
+      cell.textContent = letter;
+      return cell;
+    }
+
+    function createArrowCell() {
+      const cell = document.createElement("div");
+      cell.className = "map-arrow-cell";
+      cell.textContent = "↓";
+      return cell;
+    }
+
+    function renderRows() {
+      plainRowEl.innerHTML = "";
+      arrowRowEl.innerHTML = "";
+      cipherRowEl.innerHTML = "";
+      plainCells = [];
+      arrowCells = [];
+      cipherCells = [];
+
+      for (let i = 0; i < ALPHABET.length; i += 1) {
+        const plainCell = createCell(ALPHABET[i]);
+        plainCells.push(plainCell);
+        plainRowEl.appendChild(plainCell);
+
+        const arrowCell = createArrowCell();
+        arrowCells.push(arrowCell);
+        arrowRowEl.appendChild(arrowCell);
+
+        const cipherCell = createCell(mappingRow[i]);
+        cipherCells.push(cipherCell);
+        cipherRowEl.appendChild(cipherCell);
+      }
+
+      clearHighlights();
+      hideFlow();
+    }
+
+    function getCellCenter(cell) {
+      const rect = cell.getBoundingClientRect();
+      return {
+        x: rect.left + (rect.width / 2),
+        y: rect.top + (rect.height / 2)
+      };
+    }
+
+    function drawPath(sourceCell, targetCell, durationMs) {
+      const boardRect = tableBoardEl.getBoundingClientRect();
+      const sourcePoint = getCellCenter(sourceCell);
+      const targetPoint = getCellCenter(targetCell);
+
+      const sx = sourcePoint.x - boardRect.left;
+      const sy = sourcePoint.y - boardRect.top;
+      const tx = targetPoint.x - boardRect.left;
+      const ty = targetPoint.y - boardRect.top;
+
+      const dx = tx - sx;
+      const arcLift = Math.max(36, Math.abs(dx) * 0.22);
+      const cx = sx + (dx / 2);
+      const cy = Math.min(sy, ty) - arcLift;
+
+      flowLayerEl.setAttribute("viewBox", `0 0 ${boardRect.width} ${boardRect.height}`);
+      flowPathEl.setAttribute("d", `M ${sx} ${sy} Q ${cx} ${cy} ${tx} ${ty}`);
+      flowPathEl.style.setProperty("--path-dur", `${durationMs}ms`);
+
+      flowPathEl.classList.remove("active");
+      void flowPathEl.getBoundingClientRect();
+      flowPathEl.classList.add("active");
+
+      return { sx, sy, tx, ty };
+    }
+
+    function animateOrbAlongPath(durationMs, token) {
+      return new Promise((resolve) => {
+        if (token !== runToken || durationMs <= 0) {
+          resolve();
+          return;
+        }
+
+        const id = ++pathToken;
+        const pathLength = flowPathEl.getTotalLength();
+        const startedAt = performance.now();
+        flowOrbEl.classList.add("visible");
+
+        const tick = (now) => {
+          if (token !== runToken || id !== pathToken) {
+            resolve();
+            return;
+          }
+
+          const t = clamp((now - startedAt) / durationMs, 0, 1);
+          const eased = easeInOutSine(t);
+          const point = flowPathEl.getPointAtLength(pathLength * eased);
+
+          flowOrbEl.setAttribute("cx", point.x.toFixed(2));
+          flowOrbEl.setAttribute("cy", point.y.toFixed(2));
+
+          if (t < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            flowOrbEl.classList.remove("visible");
+            resolve();
+          }
+        };
+
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function applyFinalFormsAtWordEnds(text) {
+      const chars = [...text];
+
+      for (let i = 0; i < chars.length; i += 1) {
+        const current = chars[i];
+        const finalVersion = NORMAL_TO_FINAL[current];
+
+        if (!finalVersion) {
+          continue;
+        }
+
+        const nextChar = chars[i + 1];
+        if (!nextChar || !alphabetSet.has(normalizeFinalLetter(nextChar))) {
+          chars[i] = finalVersion;
+        }
+      }
+
+      return chars.join("");
+    }
+
+    function getOutputPoint(charIndex, targetTextEl) {
+      const rect = targetTextEl.getBoundingClientRect();
+      const charsPerLine = Math.max(10, Math.floor((rect.width - 24) / 16));
+      const row = Math.floor(charIndex / charsPerLine);
+      const col = charIndex % charsPerLine;
+
+      return {
+        x: rect.right - 18 - (col * 13),
+        y: rect.top + 22 + (row * 22)
+      };
+    }
+
+    function impactAt(point, token) {
+      if (token !== runToken) {
+        return;
+      }
+
+      const dot = document.createElement("div");
+      dot.className = "impact";
+      dot.style.left = `${point.x}px`;
+      dot.style.top = `${point.y}px`;
+      document.body.appendChild(dot);
+      dot.addEventListener("animationend", () => dot.remove(), { once: true });
+    }
+
+    function flyLetterToOutput(letter, start, end, durationMs, token) {
+      return new Promise((resolve) => {
+        if (token !== runToken || durationMs <= 0) {
+          resolve();
+          return;
+        }
+
+        const chip = document.createElement("div");
+        chip.className = "fly-letter";
+        chip.textContent = letter;
+        chip.style.left = `${start.x}px`;
+        chip.style.top = `${start.y}px`;
+        chip.style.setProperty("--dx", `${end.x - start.x}px`);
+        chip.style.setProperty("--dy", `${end.y - start.y}px`);
+        chip.style.setProperty("--dur", `${durationMs}ms`);
+
+        const distance = Math.hypot(end.x - start.x, end.y - start.y);
+        const arc = Math.round(Math.min(170, Math.max(50, distance * 0.24)));
+        chip.style.setProperty("--arc", `${arc}px`);
+
+        document.body.appendChild(chip);
+
+        requestAnimationFrame(() => {
+          chip.classList.add("go");
+        });
+
+        chip.addEventListener("animationend", () => {
+          chip.remove();
+          impactAt(end, token);
+          resolve();
+        }, { once: true });
+      });
+    }
+
+    function activateCellsByIndex(index, mode) {
+      clearHighlights();
+
+      const sourceCell = mode === "encrypt" ? plainCells[index] : cipherCells[index];
+      const targetCell = mode === "encrypt" ? cipherCells[index] : plainCells[index];
+      const arrowCell = arrowCells[index];
+
+      sourceCell.classList.add("active-source");
+      arrowCell.classList.add("active-link");
+      targetCell.classList.add("active-target");
+      activeSourceCell = sourceCell;
+      activeArrowCell = arrowCell;
+      activeTargetCell = targetCell;
+
+      return { sourceCell, targetCell };
+    }
+
+    function setBusy(isBusy) {
+      encryptBtn.disabled = isBusy;
+      decryptBtn.disabled = isBusy;
+      copyBtn.disabled = isBusy;
+      applyMapBtn.disabled = isBusy;
+      atbashBtn.disabled = isBusy;
+      identityBtn.disabled = isBusy;
+      randomBtn.disabled = isBusy;
+      speedRangeEl.disabled = isBusy;
+      mappingInputEl.disabled = isBusy;
+      inputTextEl.disabled = isBusy;
+      outputTextEl.disabled = isBusy;
+    }
+
+    function buildTransformation(mode, sourceText) {
+      const inputChars = [...(sourceText || "")];
+      const steps = [];
+
+      for (const inChar of inputChars) {
+        const normalized = normalizeFinalLetter(inChar);
+
+        if (mode === "encrypt") {
+          const index = ALPHABET.indexOf(normalized);
+          if (index >= 0) {
+            steps.push({
+              inChar,
+              outBase: mappingRow[index],
+              outChar: "",
+              tableIndex: index,
+              animatable: true
+            });
+            continue;
+          }
+        } else {
+          const index = cipherIndexByLetter.get(normalized);
+          if (Number.isInteger(index)) {
+            steps.push({
+              inChar,
+              outBase: ALPHABET[index],
+              outChar: "",
+              tableIndex: index,
+              animatable: true
+            });
+            continue;
+          }
+        }
+
+        steps.push({
+          inChar,
+          outBase: inChar,
+          outChar: "",
+          tableIndex: null,
+          animatable: false
+        });
+      }
+
+      const fixedOutputChars = [...applyFinalFormsAtWordEnds(steps.map((step) => step.outBase).join(""))];
+
+      let changedCount = 0;
+      for (let i = 0; i < steps.length; i += 1) {
+        steps[i].outChar = fixedOutputChars[i];
+        if (steps[i].inChar !== steps[i].outChar) {
+          changedCount += 1;
+        }
+      }
+
+      return { steps, changedCount };
+    }
+
+    async function animateStep(step, mode, outputIndex, profile, token, targetTextEl) {
+      const { sourceCell, targetCell } = activateCellsByIndex(step.tableIndex, mode);
+
+      drawPath(sourceCell, targetCell, profile.beamMs);
+      await animateOrbAlongPath(profile.beamMs, token);
+
+      if (token !== runToken) {
+        return;
+      }
+
+      targetCell.classList.remove("burst");
+      void targetCell.getBoundingClientRect();
+      targetCell.classList.add("burst");
+      setTimeout(() => targetCell.classList.remove("burst"), 560);
+
+      const start = getCellCenter(targetCell);
+      const end = getOutputPoint(outputIndex, targetTextEl);
+      await flyLetterToOutput(step.outChar, start, end, profile.flyMs, token);
+    }
+
+    async function runTransform(mode) {
+      const token = ++runToken;
+      const sourceTextEl = mode === "encrypt" ? inputTextEl : outputTextEl;
+      const targetTextEl = mode === "encrypt" ? outputTextEl : inputTextEl;
+
+      setBusy(true);
+      clearHighlights();
+      hideFlow();
+      targetTextEl.value = "";
+      countTextEl.textContent = "Changed letters: 0";
+
+      try {
+        const profile = parseSpeedProfile();
+        const { steps, changedCount } = buildTransformation(mode, sourceTextEl.value);
+
+        if (steps.length === 0) {
+          statusTextEl.textContent = mode === "encrypt"
+            ? "No text in top textbox"
+            : "No text in bottom textbox";
+          return;
+        }
+
+        const animatePerLetter = !profile.instant && steps.length <= 120;
+
+        if (profile.instant) {
+          statusTextEl.textContent = `Instant ${mode}...`;
+        } else if (!animatePerLetter) {
+          statusTextEl.textContent = "Large text: smooth fast mode";
+        } else {
+          statusTextEl.textContent = `Animating ${mode}...`;
+        }
+
+        let changedSoFar = 0;
+
+        for (let i = 0; i < steps.length; i += 1) {
+          if (token !== runToken) {
+            return;
+          }
+
+          const step = steps[i];
+
+          if (step.animatable) {
+            if (animatePerLetter) {
+              await animateStep(step, mode, i, profile, token, targetTextEl);
+              if (token !== runToken) {
+                return;
+              }
+              await wait(profile.stepGapMs);
+            } else {
+              activateCellsByIndex(step.tableIndex, mode);
+            }
+          } else {
+            clearHighlights();
+            hideFlow();
+          }
+
+          targetTextEl.value += step.outChar;
+          targetTextEl.scrollTop = targetTextEl.scrollHeight;
+
+          if (step.inChar !== step.outChar) {
+            changedSoFar += 1;
+          }
+
+          countTextEl.textContent = `Changed letters: ${changedSoFar}`;
+          statusTextEl.textContent = `Processing ${i + 1}/${steps.length}`;
+        }
+
+        if (token !== runToken) {
+          return;
+        }
+
+        lastResultFieldEl = targetTextEl;
+        countTextEl.textContent = `Changed letters: ${changedCount}`;
+        statusTextEl.textContent = `Done (${mode})`;
+      } finally {
+        if (token === runToken) {
+          setBusy(false);
+        }
+      }
+    }
+
+    function applyMappingFromInput() {
+      const validation = validateMappingText(mappingInputEl.value);
+      if (!validation.ok) {
+        setMapStatus(validation.reason, "bad");
+        return false;
+      }
+
+      setMapping(validation.chars, true);
+      return true;
+    }
+
+    applyMapBtn.addEventListener("click", () => {
+      applyMappingFromInput();
+    });
+
+    atbashBtn.addEventListener("click", () => {
+      setMapping(DEFAULT_MAPPING, true);
+    });
+
+    identityBtn.addEventListener("click", () => {
+      setMapping(ALPHABET, true);
+    });
+
+    randomBtn.addEventListener("click", () => {
+      setMapping(shuffleAlphabet(), true);
+    });
+
+    encryptBtn.addEventListener("click", () => {
+      if (applyMappingFromInput()) {
+        runTransform("encrypt");
+      }
+    });
+
+    decryptBtn.addEventListener("click", () => {
+      if (applyMappingFromInput()) {
+        runTransform("decrypt");
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastResultFieldEl.value);
+        statusTextEl.textContent = "Last result copied to clipboard";
+      } catch {
+        statusTextEl.textContent = "Clipboard copy failed";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      runToken += 1;
+      clearHighlights();
+      hideFlow();
+      outputTextEl.value = "";
+      inputTextEl.value = "";
+      lastResultFieldEl = outputTextEl;
+      countTextEl.textContent = "Changed letters: 0";
+      statusTextEl.textContent = "Cleared";
+      inputTextEl.focus();
+    });
+
+    speedRangeEl.addEventListener("input", refreshSpeedPill);
+
+    mappingInputEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        applyMappingFromInput();
+      }
+    });
+
+    inputTextEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        encryptBtn.click();
+      }
+    });
+
+    outputTextEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        decryptBtn.click();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (activeSourceCell && activeTargetCell) {
+        const profile = parseSpeedProfile();
+        drawPath(activeSourceCell, activeTargetCell, Math.max(320, profile.beamMs));
+      }
+    });
+
+    setMapping(DEFAULT_MAPPING, false);
+    refreshSpeedPill();
+    setMapStatus("Table ready. You can edit the cipher row or pick a preset.", "good");
+  </script>
+</body>
+</html>
