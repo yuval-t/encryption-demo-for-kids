@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hebrew Caesar Cipher</title>
+  <style>
+    :root {
+      --bg-start: #fff7d6;
+      --bg-end: #d9f7ff;
+      --card: rgba(255, 255, 255, 0.88);
+      --ink: #1f2a3a;
+      --muted: #5f6773;
+      --accent: #0e8d7d;
+      --accent-strong: #0a6f63;
+      --border: rgba(0, 0, 0, 0.1);
+      --shadow: 0 16px 40px rgba(30, 43, 67, 0.14);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Rubik", "Heebo", "Noto Sans Hebrew", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 184, 0, 0.24) 0%, transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(0, 179, 155, 0.24) 0%, transparent 42%),
+        linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .panel {
+      width: min(900px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+      padding: clamp(18px, 3vw, 28px);
+      animation: fadeSlide 480ms ease-out both;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      letter-spacing: 0.01em;
+    }
+
+    .sub {
+      margin: 8px 0 18px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .shift-row,
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      line-height: 1.5;
+      background: #ffffff;
+      color: #151d29;
+    }
+
+    textarea:focus,
+    input:focus,
+    button:focus {
+      outline: 2px solid rgba(14, 141, 125, 0.35);
+      outline-offset: 1px;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 650;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(14, 141, 125, 0.25);
+    }
+
+    .button.primary:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    .button.ghost {
+      background: #edf3f8;
+      color: #1f2a3a;
+    }
+
+    .button.ghost:hover {
+      background: #dfe9f2;
+      transform: translateY(-1px);
+    }
+
+    .section-title {
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+
+    .meta {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .actions .button {
+        flex: 1 1 calc(50% - 8px);
+      }
+
+      .actions .button:last-child {
+        flex-basis: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <h1>Hebrew Caesar Cipher</h1>
+    <p class="sub">
+      Encrypt or decrypt Hebrew text with a shift value. Final letters (<strong>ךםןףץ</strong>) are treated as their regular forms (<strong>כמנפצ</strong>) during transformation.
+    </p>
+
+    <section class="controls">
+      <div class="shift-row">
+        <label for="shift">Shift number:</label>
+        <input id="shift" type="number" value="3" step="1" />
+      </div>
+      <div class="actions">
+        <button class="button primary" id="encryptBtn" type="button">Encrypt</button>
+        <button class="button primary" id="decryptBtn" type="button">Decrypt</button>
+        <button class="button ghost" id="copyBtn" type="button">Copy Output</button>
+        <button class="button ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+    </section>
+
+    <label class="section-title" for="inputText">Input text</label>
+    <textarea id="inputText" dir="rtl" placeholder="הכנס טקסט בעברית..."></textarea>
+
+    <label class="section-title" for="outputText">Output text</label>
+    <textarea id="outputText" dir="rtl" readonly placeholder="התוצאה תופיע כאן..."></textarea>
+
+    <div class="meta">
+      <span id="statusText">Ready</span>
+      <span id="countText">Changed letters: 0</span>
+    </div>
+  </main>
+
+  <script>
+    const ALPHABET = [..."אבגדהוזחטיכלמנסעפצקרשת"];
+
+    const FINAL_TO_NORMAL = {
+      "ך": "כ",
+      "ם": "מ",
+      "ן": "נ",
+      "ף": "פ",
+      "ץ": "צ"
+    };
+
+    const NORMAL_TO_FINAL = {
+      "כ": "ך",
+      "מ": "ם",
+      "נ": "ן",
+      "פ": "ף",
+      "צ": "ץ"
+    };
+
+    const alphabetIndex = new Map(ALPHABET.map((letter, index) => [letter, index]));
+    const hebrewLetterPattern = /[א-ת]/;
+
+    const inputTextEl = document.getElementById("inputText");
+    const outputTextEl = document.getElementById("outputText");
+    const shiftEl = document.getElementById("shift");
+    const statusTextEl = document.getElementById("statusText");
+    const countTextEl = document.getElementById("countText");
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function normalizeFinalLetter(char) {
+      return FINAL_TO_NORMAL[char] || char;
+    }
+
+    function shiftChar(char, shift) {
+      const normalized = normalizeFinalLetter(char);
+      const index = alphabetIndex.get(normalized);
+
+      if (index === undefined) {
+        return { transformed: char, changed: false };
+      }
+
+      const shiftedIndex = mod(index + shift, ALPHABET.length);
+      const transformed = ALPHABET[shiftedIndex];
+      return { transformed, changed: transformed !== normalized || char !== transformed };
+    }
+
+    function applyFinalFormsAtWordEnds(text) {
+      const chars = [...text];
+
+      for (let i = 0; i < chars.length; i += 1) {
+        const current = chars[i];
+        const finalVersion = NORMAL_TO_FINAL[current];
+
+        if (!finalVersion) {
+          continue;
+        }
+
+        const nextChar = chars[i + 1];
+        if (!nextChar || !hebrewLetterPattern.test(nextChar)) {
+          chars[i] = finalVersion;
+        }
+      }
+
+      return chars.join("");
+    }
+
+    function transformText(direction) {
+      const input = inputTextEl.value || "";
+      const shiftRaw = Number.parseInt(shiftEl.value, 10);
+      const shift = Number.isNaN(shiftRaw) ? 0 : shiftRaw;
+      const effectiveShift = direction === "decrypt" ? -shift : shift;
+
+      let changedCount = 0;
+
+      const transformed = [...input]
+        .map((char) => {
+          const result = shiftChar(char, effectiveShift);
+          if (result.changed) {
+            changedCount += 1;
+          }
+          return result.transformed;
+        })
+        .join("");
+
+      const withFinalForms = applyFinalFormsAtWordEnds(transformed);
+
+      outputTextEl.value = withFinalForms;
+      countTextEl.textContent = `Changed letters: ${changedCount}`;
+      statusTextEl.textContent = `Done (${direction}, shift ${shift})`;
+    }
+
+    document.getElementById("encryptBtn").addEventListener("click", () => transformText("encrypt"));
+    document.getElementById("decryptBtn").addEventListener("click", () => transformText("decrypt"));
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(outputTextEl.value);
+        statusTextEl.textContent = "Output copied to clipboard";
+      } catch {
+        statusTextEl.textContent = "Clipboard copy failed";
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputTextEl.value = "";
+      outputTextEl.value = "";
+      countTextEl.textContent = "Changed letters: 0";
+      statusTextEl.textContent = "Cleared";
+      inputTextEl.focus();
+    });
+
+    inputTextEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        transformText("encrypt");
+      }
+    });
+  </script>
+</body>
+</html>
