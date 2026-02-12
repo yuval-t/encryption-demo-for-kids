@@ -642,6 +642,7 @@
         return {
           instant: true,
           label: "Instant",
+          sourceToMapMs: 0,
           beamMs: 0,
           flyMs: 0,
           stepGapMs: 0
@@ -661,6 +662,7 @@
       return {
         instant: false,
         label,
+        sourceToMapMs: Math.round(120 + (factor * 760)),
         beamMs: Math.round(140 + (factor * 980)),
         flyMs: Math.round(220 + (factor * 1180)),
         stepGapMs: Math.round(10 + (factor * 120))
@@ -888,8 +890,8 @@
       return chars.join("");
     }
 
-    function getOutputPoint(charIndex, targetTextEl) {
-      const rect = targetTextEl.getBoundingClientRect();
+    function getTextPoint(charIndex, textEl) {
+      const rect = textEl.getBoundingClientRect();
       const charsPerLine = Math.max(10, Math.floor((rect.width - 24) / 16));
       const row = Math.floor(charIndex / charsPerLine);
       const col = charIndex % charsPerLine;
@@ -913,7 +915,7 @@
       dot.addEventListener("animationend", () => dot.remove(), { once: true });
     }
 
-    function flyLetterToOutput(letter, start, end, durationMs, token) {
+    function flyLetterToOutput(letter, start, end, durationMs, token, withImpact = true) {
       return new Promise((resolve) => {
         if (token !== runToken || durationMs <= 0) {
           resolve();
@@ -941,7 +943,9 @@
 
         chip.addEventListener("animationend", () => {
           chip.remove();
-          impactAt(end, token);
+          if (withImpact) {
+            impactAt(end, token);
+          }
           resolve();
         }, { once: true });
       });
@@ -1033,8 +1037,23 @@
       return { steps, changedCount };
     }
 
-    async function animateStep(step, mode, outputIndex, profile, token, targetTextEl) {
+    async function animateStep(step, mode, outputIndex, sourceIndex, profile, token, sourceTextEl, targetTextEl) {
       const { sourceCell, targetCell } = activateCellsByIndex(step.tableIndex, mode);
+      const sourceTextPoint = getTextPoint(sourceIndex, sourceTextEl);
+      const tableSourcePoint = getCellCenter(sourceCell);
+
+      await flyLetterToOutput(
+        step.inChar,
+        sourceTextPoint,
+        tableSourcePoint,
+        profile.sourceToMapMs,
+        token,
+        false
+      );
+
+      if (token !== runToken) {
+        return;
+      }
 
       drawPath(sourceCell, targetCell, profile.beamMs);
       await animateOrbAlongPath(profile.beamMs, token);
@@ -1049,7 +1068,7 @@
       setTimeout(() => targetCell.classList.remove("burst"), 560);
 
       const start = getCellCenter(targetCell);
-      const end = getOutputPoint(outputIndex, targetTextEl);
+      const end = getTextPoint(outputIndex, targetTextEl);
       await flyLetterToOutput(step.outChar, start, end, profile.flyMs, token);
     }
 
@@ -1096,7 +1115,7 @@
 
           if (step.animatable) {
             if (animatePerLetter) {
-              await animateStep(step, mode, i, profile, token, targetTextEl);
+              await animateStep(step, mode, i, i, profile, token, sourceTextEl, targetTextEl);
               if (token !== runToken) {
                 return;
               }
