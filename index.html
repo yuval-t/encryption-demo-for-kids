@@ -78,6 +78,7 @@
     }
 
     .shift-row,
+    .speed-row,
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -158,6 +159,21 @@
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
+    }
+
+    input[type="range"] {
+      width: min(280px, 100%);
+      accent-color: var(--accent);
+    }
+
+    .speed-pill {
+      font-weight: 700;
+      background: #e8f7f3;
+      color: #0c6f60;
+      border: 1px solid rgba(12, 111, 96, 0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.9rem;
     }
 
     .wheel-stage {
@@ -581,6 +597,33 @@
       font-weight: 700;
     }
 
+    .transfer-stack .box-label {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .between-actions {
+      margin: 12px 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .direction-btn {
+      min-width: 180px;
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .direction-btn .arrow {
+      font-size: 1.08rem;
+      margin-inline-start: 6px;
+    }
+
     .meta {
       margin-top: 8px;
       color: var(--muted);
@@ -673,8 +716,8 @@
         flex: 1 1 calc(50% - 8px);
       }
 
-      .actions .button:last-child {
-        flex-basis: 100%;
+      .between-actions .button {
+        flex: 1 1 calc(50% - 8px);
       }
     }
   </style>
@@ -691,10 +734,15 @@
         <label for="shift">Shift number:</label>
         <input id="shift" type="number" value="3" step="1" />
       </div>
+      <div class="speed-row">
+        <label for="speedRange">Animation speed:</label>
+        <span>Instant</span>
+        <input id="speedRange" type="range" min="0" max="100" value="46" />
+        <span>Slow</span>
+        <span id="speedPill" class="speed-pill">Balanced</span>
+      </div>
       <div class="actions">
-        <button class="button primary" id="encryptBtn" type="button">Encrypt</button>
-        <button class="button primary" id="decryptBtn" type="button">Decrypt</button>
-        <button class="button ghost" id="copyBtn" type="button">Copy Output</button>
+        <button class="button ghost" id="copyBtn" type="button">Copy Last Result</button>
         <button class="button ghost" id="clearBtn" type="button">Clear</button>
       </div>
     </section>
@@ -733,11 +781,18 @@
       </div>
     </section>
 
-    <label class="section-title" for="inputText">Input text</label>
-    <textarea id="inputText" dir="rtl" placeholder="הכנס טקסט בעברית..."></textarea>
+    <section class="transfer-stack">
+      <label class="box-label" for="inputText">Top textbox (source for encrypt, destination for decrypt)</label>
+      <textarea id="inputText" dir="rtl" placeholder="טקסט עליון..."></textarea>
 
-    <label class="section-title" for="outputText">Output text</label>
-    <textarea id="outputText" dir="rtl" readonly placeholder="התוצאה תופיע כאן..."></textarea>
+      <div class="between-actions">
+        <button class="button primary direction-btn" id="encryptBtn" type="button">Encrypt <span class="arrow">↓</span></button>
+        <button class="button primary direction-btn" id="decryptBtn" type="button">Decrypt <span class="arrow">↑</span></button>
+      </div>
+
+      <label class="box-label" for="outputText">Bottom textbox (destination for encrypt, source for decrypt)</label>
+      <textarea id="outputText" dir="rtl" placeholder="טקסט תחתון..."></textarea>
+    </section>
 
     <div class="meta">
       <span id="statusText">Ready</span>
@@ -777,6 +832,8 @@
     const inputTextEl = document.getElementById("inputText");
     const outputTextEl = document.getElementById("outputText");
     const shiftEl = document.getElementById("shift");
+    const speedRangeEl = document.getElementById("speedRange");
+    const speedPillEl = document.getElementById("speedPill");
     const statusTextEl = document.getElementById("statusText");
     const countTextEl = document.getElementById("countText");
     const wheelModeEl = document.getElementById("wheelMode");
@@ -801,8 +858,12 @@
     let wheelRotationDeg = 0;
     let activeSourceIndex = null;
     let activeTargetIndex = null;
+    let activeSourceRing = "outer";
+    let activeTargetRing = "inner";
+    let activeDirection = "encrypt";
     let runToken = 0;
     let fingerMotionId = 0;
+    let lastResultFieldEl = outputTextEl;
 
     function mod(n, m) {
       return ((n % m) + m) % m;
@@ -820,6 +881,26 @@
       };
     }
 
+    function getRingsForDirection(direction = activeDirection) {
+      if (direction === "decrypt") {
+        return { sourceRing: "inner", targetRing: "outer" };
+      }
+      return { sourceRing: "outer", targetRing: "inner" };
+    }
+
+    function getRingRadiusRatio(ring) {
+      return ring === "inner" ? INNER_RADIUS_RATIO : OUTER_RADIUS_RATIO;
+    }
+
+    function getRingAngle(index, ring) {
+      const base = START_ANGLE + (index * STEP_ANGLE);
+      return ring === "inner" ? base + wheelRotationDeg : base;
+    }
+
+    function getRingNodes(ring) {
+      return ring === "inner" ? innerLetterNodes : outerLetterNodes;
+    }
+
     function easeInOutSine(t) {
       return -(Math.cos(Math.PI * t) - 1) / 2;
     }
@@ -835,6 +916,48 @@
     function parseShift() {
       const shiftRaw = Number.parseInt(shiftEl.value, 10);
       return Number.isNaN(shiftRaw) ? 0 : shiftRaw;
+    }
+
+    function parseSpeedProfile() {
+      const v = Number.parseInt(speedRangeEl.value, 10) || 0;
+
+      if (v <= 0) {
+        return {
+          instant: true,
+          label: "Instant",
+          sourceToWheelMs: 0,
+          rotateScale: 0,
+          finderScale: 0,
+          edgeScale: 0,
+          wheelToTextMs: 0,
+          stepGapMs: 0
+        };
+      }
+
+      const factor = v / 100;
+      let label = "Fast";
+      if (v >= 80) {
+        label = "Very Slow";
+      } else if (v >= 60) {
+        label = "Slow";
+      } else if (v >= 40) {
+        label = "Balanced";
+      }
+
+      return {
+        instant: false,
+        label,
+        sourceToWheelMs: Math.round(120 + (factor * 900)),
+        rotateScale: 0.45 + (factor * 1.6),
+        finderScale: 0.5 + (factor * 1.5),
+        edgeScale: 0.45 + (factor * 1.4),
+        wheelToTextMs: Math.round(260 + (factor * 1300)),
+        stepGapMs: Math.round(10 + (factor * 130))
+      };
+    }
+
+    function refreshSpeedPill() {
+      speedPillEl.textContent = parseSpeedProfile().label;
     }
 
     function shiftChar(char, shift) {
@@ -905,9 +1028,9 @@
       });
 
       if (activeSourceIndex !== null && activeTargetIndex !== null) {
-        positionMarkers(activeSourceIndex, activeTargetIndex);
+        positionMarkers(activeSourceIndex, activeTargetIndex, activeDirection);
         if (finderFingerEl.classList.contains("visible") && !finderFingerEl.classList.contains("searching")) {
-          setFinderFingerToTarget(activeTargetIndex);
+          setFinderFingerToTarget(activeTargetIndex, activeTargetRing);
         }
       }
     }
@@ -940,48 +1063,50 @@
       finderFingerEl.classList.remove("visible", "searching");
     }
 
-    function setFinderFingerToSource(sourceIndex) {
+    function setFinderFingerToSource(sourceIndex, sourceRing = "outer") {
       if (!Number.isInteger(sourceIndex)) {
         return;
       }
 
-      const sourceAngle = START_ANGLE + (sourceIndex * STEP_ANGLE);
-      const radius = wheelShellEl.clientWidth * OUTER_RADIUS_RATIO;
+      const sourceAngle = getRingAngle(sourceIndex, sourceRing);
+      const radius = wheelShellEl.clientWidth * getRingRadiusRatio(sourceRing);
       setFinderFingerPose(sourceAngle, radius, 0.9, sourceAngle + 90);
     }
 
-    function setFinderFingerToTarget(targetIndex) {
+    function setFinderFingerToTarget(targetIndex, targetRing = "inner") {
       if (!Number.isInteger(targetIndex)) {
         return;
       }
 
-      const targetAngle = START_ANGLE + (targetIndex * STEP_ANGLE) + wheelRotationDeg;
-      const radius = wheelShellEl.clientWidth * INNER_RADIUS_RATIO;
+      const targetAngle = getRingAngle(targetIndex, targetRing);
+      const radius = wheelShellEl.clientWidth * getRingRadiusRatio(targetRing);
       setFinderFingerPose(targetAngle, radius, 0.95, targetAngle + 90);
     }
 
-    function moveFinderFinger(sourceIndex, targetIndex, token) {
+    function moveFinderFinger(sourceIndex, targetIndex, token, profile, direction = activeDirection) {
       return new Promise((resolve) => {
         if (token !== runToken) {
           resolve();
           return;
         }
 
+        const rings = getRingsForDirection(direction);
         const motionId = ++fingerMotionId;
-        const sourceAngle = START_ANGLE + (sourceIndex * STEP_ANGLE);
-        const targetAngle = START_ANGLE + (targetIndex * STEP_ANGLE) + wheelRotationDeg;
+        const sourceAngle = getRingAngle(sourceIndex, rings.sourceRing);
+        const targetAngle = getRingAngle(targetIndex, rings.targetRing);
         const angleDelta = ((targetAngle - sourceAngle + 540) % 360) - 180;
 
         const size = wheelShellEl.clientWidth;
-        const outerRadius = size * OUTER_RADIUS_RATIO;
-        const innerRadius = size * INNER_RADIUS_RATIO;
-        const arcDuration = Math.round(520 + (Math.abs(angleDelta) * 4.2));
-        const diveDuration = 300;
+        const sourceRadius = size * getRingRadiusRatio(rings.sourceRing);
+        const targetRadius = size * getRingRadiusRatio(rings.targetRing);
+        const speedScale = profile ? profile.finderScale : 1;
+        const arcDuration = Math.round((520 + (Math.abs(angleDelta) * 4.2)) * speedScale);
+        const diveDuration = Math.round(300 * speedScale);
         const totalDuration = arcDuration + diveDuration;
         const startTime = performance.now();
 
         finderFingerEl.classList.add("visible", "searching");
-        setFinderFingerToSource(sourceIndex);
+        setFinderFingerToSource(sourceIndex, rings.sourceRing);
 
         const animate = (now) => {
           if (token !== runToken || motionId !== fingerMotionId) {
@@ -998,13 +1123,13 @@
           if (elapsed <= arcDuration) {
             const t = easeInOutSine(elapsed / arcDuration);
             angle = sourceAngle + (angleDelta * t);
-            radius = outerRadius;
+            radius = sourceRadius;
             scale = 0.9 + (0.1 * t);
             tilt = angle + 90;
           } else {
             const t = easeOutCubic(Math.min(1, (elapsed - arcDuration) / diveDuration));
             angle = sourceAngle + angleDelta;
-            radius = outerRadius + ((innerRadius - outerRadius) * t);
+            radius = sourceRadius + ((targetRadius - sourceRadius) * t);
             scale = 1 + (0.05 * t);
             tilt = angle + 90;
           }
@@ -1015,7 +1140,7 @@
             requestAnimationFrame(animate);
           } else {
             finderFingerEl.classList.remove("searching");
-            setFinderFingerToTarget(targetIndex);
+            setFinderFingerToTarget(targetIndex, rings.targetRing);
             resolve();
           }
         };
@@ -1024,23 +1149,24 @@
       });
     }
 
-    function moveFinderFingerOnEdge(fromEncryptedIndex, toEncryptedIndex, token) {
+    function moveFinderFingerOnEdge(fromIndex, toIndex, token, profile, ring = "outer") {
       return new Promise((resolve) => {
-        if (token !== runToken || !Number.isInteger(fromEncryptedIndex) || !Number.isInteger(toEncryptedIndex)) {
+        if (token !== runToken || !Number.isInteger(fromIndex) || !Number.isInteger(toIndex)) {
           resolve();
           return;
         }
 
         const motionId = ++fingerMotionId;
-        const fromAngle = START_ANGLE + (fromEncryptedIndex * STEP_ANGLE);
-        const toAngle = START_ANGLE + (toEncryptedIndex * STEP_ANGLE);
+        const fromAngle = getRingAngle(fromIndex, ring);
+        const toAngle = getRingAngle(toIndex, ring);
         const angleDelta = ((toAngle - fromAngle + 540) % 360) - 180;
-        const outerRadius = wheelShellEl.clientWidth * OUTER_RADIUS_RATIO;
-        const duration = Math.round(320 + (Math.abs(angleDelta) * 3.4));
+        const ringRadius = wheelShellEl.clientWidth * getRingRadiusRatio(ring);
+        const speedScale = profile ? profile.edgeScale : 1;
+        const duration = Math.round((320 + (Math.abs(angleDelta) * 3.4)) * speedScale);
         const startTime = performance.now();
 
         finderFingerEl.classList.add("visible", "searching");
-        setFinderFingerPose(fromAngle, outerRadius, 0.92, fromAngle + 90);
+        setFinderFingerPose(fromAngle, ringRadius, 0.92, fromAngle + 90);
 
         const animate = (now) => {
           if (token !== runToken || motionId !== fingerMotionId) {
@@ -1052,12 +1178,12 @@
           const t = easeInOutSine(progress);
           const angle = fromAngle + (angleDelta * t);
           const scale = 0.92 + (Math.sin(t * Math.PI) * 0.08);
-          setFinderFingerPose(angle, outerRadius, scale, angle + 90);
+          setFinderFingerPose(angle, ringRadius, scale, angle + 90);
 
           if (progress < 1) {
             requestAnimationFrame(animate);
           } else {
-            setFinderFingerPose(toAngle, outerRadius, 0.92, toAngle + 90);
+            setFinderFingerPose(toAngle, ringRadius, 0.92, toAngle + 90);
             finderFingerEl.classList.remove("searching");
             resolve();
           }
@@ -1072,9 +1198,10 @@
       beamPathEl.removeAttribute("d");
     }
 
-    function showCipherBeam(sourceIndex, targetIndex) {
-      const sourcePoint = getWheelPointForIndex(sourceIndex, "outer");
-      const targetPoint = getWheelPointForIndex(targetIndex, "inner");
+    function showCipherBeam(sourceIndex, targetIndex, direction = activeDirection) {
+      const rings = getRingsForDirection(direction);
+      const sourcePoint = getWheelPointForIndex(sourceIndex, rings.sourceRing);
+      const targetPoint = getWheelPointForIndex(targetIndex, rings.targetRing);
       const shellRect = wheelShellEl.getBoundingClientRect();
       const localSourceX = sourcePoint.x - shellRect.left;
       const localSourceY = sourcePoint.y - shellRect.top;
@@ -1095,26 +1222,30 @@
       beamPathEl.classList.add("active");
     }
 
-    function positionMarkers(sourceIndex, targetIndex) {
-      const sourceAngle = START_ANGLE + (sourceIndex * STEP_ANGLE);
-      const targetAngle = START_ANGLE + (targetIndex * STEP_ANGLE) + wheelRotationDeg;
+    function positionMarkers(sourceIndex, targetIndex, direction = activeDirection) {
+      const rings = getRingsForDirection(direction);
+      const sourceAngle = getRingAngle(sourceIndex, rings.sourceRing);
+      const targetAngle = getRingAngle(targetIndex, rings.targetRing);
 
-      setMarkerPosition(sourceMarkerEl, OUTER_RADIUS_RATIO, sourceAngle);
-      setMarkerPosition(targetMarkerEl, INNER_RADIUS_RATIO, targetAngle);
-      showCipherBeam(sourceIndex, targetIndex);
+      setMarkerPosition(sourceMarkerEl, getRingRadiusRatio(rings.sourceRing), sourceAngle);
+      setMarkerPosition(targetMarkerEl, getRingRadiusRatio(rings.targetRing), targetAngle);
+      showCipherBeam(sourceIndex, targetIndex, direction);
     }
 
     function clearWheelHighlights() {
       if (activeSourceIndex !== null) {
-        outerLetterNodes[activeSourceIndex]?.classList.remove("active-source");
+        getRingNodes(activeSourceRing)[activeSourceIndex]?.classList.remove("active-source");
       }
 
       if (activeTargetIndex !== null) {
-        innerLetterNodes[activeTargetIndex]?.classList.remove("active-target");
+        getRingNodes(activeTargetRing)[activeTargetIndex]?.classList.remove("active-target");
       }
 
       activeSourceIndex = null;
       activeTargetIndex = null;
+      activeSourceRing = "outer";
+      activeTargetRing = "inner";
+      activeDirection = "encrypt";
       sourceMarkerEl.classList.remove("visible", "pulse");
       targetMarkerEl.classList.remove("visible", "pulse");
       fingerMotionId += 1;
@@ -1122,26 +1253,33 @@
       hideCipherBeam();
     }
 
-    function highlightWheelMapping(sourceIndex, targetIndex) {
+    function highlightWheelMapping(sourceIndex, targetIndex, direction = activeDirection) {
       if (!Number.isInteger(sourceIndex) || !Number.isInteger(targetIndex)) {
         clearWheelHighlights();
         return;
       }
 
-      if (activeSourceIndex !== null && activeSourceIndex !== sourceIndex) {
-        outerLetterNodes[activeSourceIndex]?.classList.remove("active-source");
+      const rings = getRingsForDirection(direction);
+      const sourceNodes = getRingNodes(rings.sourceRing);
+      const targetNodes = getRingNodes(rings.targetRing);
+
+      if (activeSourceIndex !== null && (activeSourceIndex !== sourceIndex || activeSourceRing !== rings.sourceRing)) {
+        getRingNodes(activeSourceRing)[activeSourceIndex]?.classList.remove("active-source");
       }
 
-      if (activeTargetIndex !== null && activeTargetIndex !== targetIndex) {
-        innerLetterNodes[activeTargetIndex]?.classList.remove("active-target");
+      if (activeTargetIndex !== null && (activeTargetIndex !== targetIndex || activeTargetRing !== rings.targetRing)) {
+        getRingNodes(activeTargetRing)[activeTargetIndex]?.classList.remove("active-target");
       }
 
       activeSourceIndex = sourceIndex;
       activeTargetIndex = targetIndex;
+      activeSourceRing = rings.sourceRing;
+      activeTargetRing = rings.targetRing;
+      activeDirection = direction;
 
-      outerLetterNodes[sourceIndex]?.classList.add("active-source");
-      innerLetterNodes[targetIndex]?.classList.add("active-target");
-      positionMarkers(sourceIndex, targetIndex);
+      sourceNodes[sourceIndex]?.classList.add("active-source");
+      targetNodes[targetIndex]?.classList.add("active-target");
+      positionMarkers(sourceIndex, targetIndex, direction);
 
       sourceMarkerEl.classList.add("visible");
       targetMarkerEl.classList.add("visible");
@@ -1183,8 +1321,8 @@
       };
     }
 
-    function getOutputPoint(charIndex) {
-      const rect = outputTextEl.getBoundingClientRect();
+    function getTextPoint(charIndex, textEl) {
+      const rect = textEl.getBoundingClientRect();
       const charsPerLine = Math.max(10, Math.floor((rect.width - 28) / 16));
       const row = Math.floor(charIndex / charsPerLine);
       const col = charIndex % charsPerLine;
@@ -1195,7 +1333,7 @@
       };
     }
 
-    function flyLetterToOutput(letter, startPoint, endPoint, token) {
+    function flyLetterToOutput(letter, startPoint, endPoint, token, durationMs = null, withImpact = true) {
       return new Promise((resolve) => {
         if (token !== runToken) {
           resolve();
@@ -1210,7 +1348,9 @@
         chip.style.setProperty("--dx", `${endPoint.x - startPoint.x}px`);
         chip.style.setProperty("--dy", `${endPoint.y - startPoint.y}px`);
         const distance = Math.hypot(endPoint.x - startPoint.x, endPoint.y - startPoint.y);
-        const duration = Math.round(Math.min(1700, Math.max(960, 780 + (distance * 1.15))));
+        const duration = durationMs === null
+          ? Math.round(Math.min(1700, Math.max(960, 780 + (distance * 1.15))))
+          : durationMs;
         const arcSize = Math.round(Math.min(160, Math.max(42, distance * 0.26)));
         chip.style.setProperty("--fly-duration", `${duration}ms`);
         chip.style.setProperty("--arc", `${arcSize}px`);
@@ -1223,13 +1363,15 @@
 
         chip.addEventListener("animationend", () => {
           chip.remove();
-          flashOutputPoint(endPoint, token);
+          if (withImpact) {
+            flashOutputPoint(endPoint, token);
+          }
           resolve();
         }, { once: true });
       });
     }
 
-    function setWheelRotationFromShift(effectiveShift, animated = true) {
+    function setWheelRotationFromShift(effectiveShift, animated = true, speedScale = 1) {
       const targetEquivalent = -(mod(effectiveShift, ALPHABET.length) * STEP_ANGLE);
       let delta = ((targetEquivalent - wheelRotationDeg + 540) % 360) - 180;
       let duration = 0;
@@ -1237,7 +1379,7 @@
       if (!animated) {
         delta = targetEquivalent - wheelRotationDeg;
       } else {
-        duration = Math.round(1280 + (Math.abs(delta) * 5.2));
+        duration = Math.round((1280 + (Math.abs(delta) * 5.2)) * speedScale);
         innerRotorEl.style.setProperty("--rot-ms", `${duration}ms`);
       }
 
@@ -1256,7 +1398,7 @@
       }
 
       if (activeSourceIndex !== null && activeTargetIndex !== null) {
-        positionMarkers(activeSourceIndex, activeTargetIndex);
+        positionMarkers(activeSourceIndex, activeTargetIndex, activeDirection);
       }
 
       return duration;
@@ -1267,10 +1409,13 @@
       decryptBtn.disabled = isBusy;
       copyBtn.disabled = isBusy;
       shiftEl.disabled = isBusy;
+      speedRangeEl.disabled = isBusy;
+      inputTextEl.disabled = isBusy;
+      outputTextEl.disabled = isBusy;
     }
 
-    function buildTransformation(direction) {
-      const inputChars = [...(inputTextEl.value || "")];
+    function buildTransformation(direction, sourceText) {
+      const inputChars = [...(sourceText || "")];
       const shift = parseShift();
       const effectiveShift = direction === "decrypt" ? -shift : shift;
 
@@ -1300,9 +1445,25 @@
       };
     }
 
-    async function animateStep(step, outputIndex, token) {
-      highlightWheelMapping(step.sourceIndex, step.targetIndex);
-      await moveFinderFinger(step.sourceIndex, step.targetIndex, token);
+    async function animateStep(step, outputIndex, sourceIndex, token, sourceTextEl, targetTextEl, profile, direction) {
+      const rings = getRingsForDirection(direction);
+      highlightWheelMapping(step.sourceIndex, step.targetIndex, direction);
+      finderFingerEl.classList.add("visible");
+      setFinderFingerToSource(step.sourceIndex, rings.sourceRing);
+
+      const sourceTextPoint = getTextPoint(sourceIndex, sourceTextEl);
+      const wheelSourcePoint = getWheelPointForIndex(step.sourceIndex, rings.sourceRing);
+
+      await flyLetterToOutput(
+        step.inChar,
+        sourceTextPoint,
+        wheelSourcePoint,
+        token,
+        profile.sourceToWheelMs,
+        false
+      );
+
+      await moveFinderFinger(step.sourceIndex, step.targetIndex, token, profile, direction);
 
       if (token !== runToken) {
         return;
@@ -1316,46 +1477,54 @@
         setTimeout(() => targetNode.classList.remove("burst"), 760);
       }
 
-      const startPoint = getWheelPointForIndex(step.targetIndex, "inner");
-      const endPoint = getOutputPoint(outputIndex);
-      await flyLetterToOutput(step.outChar, startPoint, endPoint, token);
+      const startPoint = getWheelPointForIndex(step.targetIndex, rings.targetRing);
+      const endPoint = getTextPoint(outputIndex, targetTextEl);
+      await flyLetterToOutput(step.outChar, startPoint, endPoint, token, profile.wheelToTextMs, true);
     }
 
     async function transformText(direction) {
       const token = ++runToken;
+      const sourceTextEl = direction === "encrypt" ? inputTextEl : outputTextEl;
+      const targetTextEl = direction === "encrypt" ? outputTextEl : inputTextEl;
+      const profile = parseSpeedProfile();
 
       setBusy(true);
       clearFlyingLetters();
       clearWheelHighlights();
 
-      outputTextEl.value = "";
+      targetTextEl.value = "";
       countTextEl.textContent = "Changed letters: 0";
 
       try {
-        const { shift, effectiveShift, steps, changedCount } = buildTransformation(direction);
+        const { shift, effectiveShift, steps, changedCount } = buildTransformation(direction, sourceTextEl.value);
         const actionName = direction === "encrypt" ? "Encrypt" : "Decrypt";
+        activeDirection = direction;
 
         wheelModeEl.textContent = `${actionName} mode - shift ${shift}`;
         statusTextEl.textContent = "Rotating wheel...";
         wheelShellEl.dataset.mode = direction;
 
-        const rotateDuration = setWheelRotationFromShift(effectiveShift, true);
-        await wait(rotateDuration + 220);
+        const rotateDuration = setWheelRotationFromShift(shift, true, profile.rotateScale);
+        await wait(rotateDuration + (profile.instant ? 0 : 220));
 
         if (token !== runToken) {
           return;
         }
 
         if (steps.length === 0) {
-          statusTextEl.textContent = "No input text";
+          statusTextEl.textContent = direction === "encrypt"
+            ? "No text in top textbox"
+            : "No text in bottom textbox";
           return;
         }
 
-        const animatePerLetter = steps.length <= 28;
+        const animatePerLetter = !profile.instant && steps.length <= 28;
         let changedSoFar = 0;
 
         if (!animatePerLetter) {
-          statusTextEl.textContent = "Large text detected: enchanted fast mode";
+          statusTextEl.textContent = profile.instant
+            ? `Instant ${direction}...`
+            : "Large text detected: enchanted fast mode";
         }
 
         for (let i = 0; i < steps.length; i += 1) {
@@ -1366,28 +1535,29 @@
           const step = steps[i];
           const isHebrewStep = Number.isInteger(step.sourceIndex) && Number.isInteger(step.targetIndex);
           const prevStep = i > 0 ? steps[i - 1] : null;
-          const prevEncryptedIndex = prevStep && Number.isInteger(prevStep.targetIndex) ? prevStep.targetIndex : null;
+          const prevSourceIndex = prevStep && Number.isInteger(prevStep.sourceIndex) ? prevStep.sourceIndex : null;
+          const sourceRing = getRingsForDirection(direction).sourceRing;
 
           if (animatePerLetter) {
             if (isHebrewStep) {
-              if (Number.isInteger(prevEncryptedIndex)) {
-                await moveFinderFingerOnEdge(prevEncryptedIndex, step.targetIndex, token);
+              if (Number.isInteger(prevSourceIndex)) {
+                await moveFinderFingerOnEdge(prevSourceIndex, step.sourceIndex, token, profile, sourceRing);
                 if (token !== runToken) {
                   return;
                 }
               }
 
-              await animateStep(step, i, token);
+              await animateStep(step, i, i, token, sourceTextEl, targetTextEl, profile, direction);
             } else {
               clearWheelHighlights();
-              await wait(90);
+              await wait(profile.stepGapMs || 40);
             }
           } else if (isHebrewStep) {
-            highlightWheelMapping(step.sourceIndex, step.targetIndex);
+            highlightWheelMapping(step.sourceIndex, step.targetIndex, direction);
           }
 
-          outputTextEl.value += step.outChar;
-          outputTextEl.scrollTop = outputTextEl.scrollHeight;
+          targetTextEl.value += step.outChar;
+          targetTextEl.scrollTop = targetTextEl.scrollHeight;
 
           if (step.inChar !== step.outChar) {
             changedSoFar += 1;
@@ -1397,7 +1567,7 @@
           statusTextEl.textContent = `Processing ${i + 1}/${steps.length}`;
 
           if (animatePerLetter) {
-            await wait(isHebrewStep ? 85 : 95);
+            await wait(isHebrewStep ? profile.stepGapMs : Math.round(profile.stepGapMs * 1.1));
           }
         }
 
@@ -1405,6 +1575,7 @@
           return;
         }
 
+        lastResultFieldEl = targetTextEl;
         countTextEl.textContent = `Changed letters: ${changedCount}`;
         statusTextEl.textContent = `Done (${direction}, shift ${shift})`;
       } finally {
@@ -1424,8 +1595,8 @@
 
     copyBtn.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(outputTextEl.value);
-        statusTextEl.textContent = "Output copied to clipboard";
+        await navigator.clipboard.writeText(lastResultFieldEl.value);
+        statusTextEl.textContent = "Last result copied to clipboard";
       } catch {
         statusTextEl.textContent = "Clipboard copy failed";
       }
@@ -1438,6 +1609,7 @@
       clearWheelHighlights();
       inputTextEl.value = "";
       outputTextEl.value = "";
+      lastResultFieldEl = outputTextEl;
       countTextEl.textContent = "Changed letters: 0";
       statusTextEl.textContent = "Cleared";
       wheelModeEl.textContent = "Wheel aligned";
@@ -1452,6 +1624,14 @@
       }
     });
 
+    outputTextEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        transformText("decrypt");
+      }
+    });
+
+    speedRangeEl.addEventListener("input", refreshSpeedPill);
+
     window.addEventListener("resize", () => {
       placeLetterNodes();
     });
@@ -1460,6 +1640,7 @@
     buildRingLetters(innerRingEl, innerLetterNodes);
     placeLetterNodes();
     wheelShellEl.dataset.mode = "aligned";
+    refreshSpeedPill();
     setWheelRotationFromShift(0, false);
   </script>
 </body>
