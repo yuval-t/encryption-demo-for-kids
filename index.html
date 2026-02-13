@@ -384,11 +384,11 @@
         transform: translate(-50%, -50%) scale(1);
       }
       34% {
-        transform: translate(-50%, -50%) scale(2.45) rotate(-7deg);
+        transform: translate(-50%, -50%) scale(1.72) rotate(-5deg);
         filter: drop-shadow(0 0 14px rgba(58, 134, 255, 0.58));
       }
       70% {
-        transform: translate(-50%, -50%) scale(1.22) rotate(2deg);
+        transform: translate(-50%, -50%) scale(1.16) rotate(2deg);
       }
       100% {
         transform: translate(-50%, -50%) scale(1);
@@ -425,10 +425,10 @@
 
     .marker {
       position: absolute;
-      width: 14px;
-      height: 14px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      transform: translate(-50%, -50%) scale(0.62);
+      transform: translate(-50%, -50%) scale(0.74);
       opacity: 0;
       pointer-events: none;
       z-index: 11;
@@ -439,29 +439,31 @@
     }
 
     .marker.source {
-      background: #2f76ff;
-      box-shadow: 0 0 0 6px rgba(47, 118, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid #2f76ff;
+      box-shadow: 0 0 0 4px rgba(47, 118, 255, 0.2);
     }
 
     .marker.target {
-      background: #0aa379;
-      box-shadow: 0 0 0 6px rgba(10, 163, 121, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid #0aa379;
+      box-shadow: 0 0 0 4px rgba(10, 163, 121, 0.2);
     }
 
     .finder-finger {
       position: absolute;
-      width: 34px;
-      height: 34px;
-      display: grid;
+      width: 22px;
+      height: 22px;
+      display: none;
       place-items: center;
       border-radius: 50%;
-      font-size: 1.32rem;
+      font-size: 0.92rem;
       line-height: 1;
       color: #ffe08f;
       text-shadow:
         0 0 6px rgba(255, 215, 117, 0.95),
         0 0 16px rgba(255, 155, 73, 0.7);
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(255, 248, 214, 0.35) 62%, rgba(255, 248, 214, 0));
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.8), rgba(255, 248, 214, 0.3) 55%, rgba(255, 248, 214, 0));
       transform: translate(-50%, -50%) scale(0.72) rotate(0deg);
       opacity: 0;
       pointer-events: none;
@@ -472,7 +474,7 @@
     .finder-finger::before {
       content: "";
       position: absolute;
-      inset: -9px;
+      inset: -7px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 236, 168, 0.64), rgba(255, 236, 168, 0));
       animation: fingerHalo 1.4s ease-in-out infinite;
@@ -520,16 +522,16 @@
 
     @keyframes markerPulse {
       0% {
-        transform: translate(-50%, -50%) scale(0.5);
+        transform: translate(-50%, -50%) scale(0.42);
       }
       38% {
-        transform: translate(-50%, -50%) scale(1.92);
+        transform: translate(-50%, -50%) scale(1.46);
       }
       70% {
-        transform: translate(-50%, -50%) scale(1.15);
+        transform: translate(-50%, -50%) scale(0.94);
       }
       100% {
-        transform: translate(-50%, -50%) scale(1);
+        transform: translate(-50%, -50%) scale(0.74);
       }
     }
 
@@ -560,8 +562,9 @@
     }
 
     .wheel-shell[data-mode="decrypt"] .marker.target {
-      background: #d7882a;
-      box-shadow: 0 0 0 6px rgba(215, 136, 42, 0.24);
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid #d7882a;
+      box-shadow: 0 0 0 4px rgba(215, 136, 42, 0.24);
     }
 
     .wheel-shell[data-mode="decrypt"] .beam-path {
@@ -651,6 +654,33 @@
       transform: translate(-50%, -50%) translate(0, 0) scale(1);
       opacity: 0;
       user-select: none;
+    }
+
+    .morph-letter {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 59;
+      font-size: 1.62rem;
+      font-weight: 760;
+      color: #0c468f;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(21, 66, 115, 0.22);
+      border-radius: 999px;
+      padding: 4px 12px;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.96;
+      pointer-events: none;
+      box-shadow: 0 12px 24px rgba(20, 55, 100, 0.26);
+      user-select: none;
+      will-change: left, top, transform, color, border-color, box-shadow;
+      transition: color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .morph-letter.to-target {
+      color: #0a7056;
+      border-color: rgba(18, 120, 92, 0.3);
+      box-shadow: 0 14px 28px rgba(14, 94, 72, 0.3);
     }
 
     .flying-letter.go {
@@ -926,6 +956,8 @@
           instant: true,
           label: "Instant",
           sourceToWheelMs: 0,
+          wheelMorphMs: 0,
+          wheelSettleMs: 0,
           rotateScale: 0,
           finderScale: 0,
           edgeScale: 0,
@@ -948,6 +980,8 @@
         instant: false,
         label,
         sourceToWheelMs: Math.round(120 + (factor * 900)),
+        wheelMorphMs: Math.round(320 + (factor * 1380)),
+        wheelSettleMs: Math.round(110 + (factor * 560)),
         rotateScale: 0.45 + (factor * 1.6),
         finderScale: 0.5 + (factor * 1.5),
         edgeScale: 0.45 + (factor * 1.4),
@@ -1042,10 +1076,30 @@
       element.classList.add("pulse");
     }
 
-    function setMarkerPosition(marker, radiusRatio, angleDeg) {
+    function scaleByWheel(px) {
+      return (wheelShellEl.clientWidth / 430) * px;
+    }
+
+    function getRingRadiusPx(ring) {
+      return wheelShellEl.clientWidth * getRingRadiusRatio(ring);
+    }
+
+    function getGuideOffsetPx(ring, actor = "marker") {
+      const base = actor === "finger"
+        ? (ring === "outer" ? 12 : 18)
+        : (ring === "outer" ? 11 : 13);
+      const scaled = scaleByWheel(base);
+      return ring === "inner" ? -scaled : scaled;
+    }
+
+    function getGuideRadiusPx(ring, actor = "marker") {
+      return getRingRadiusPx(ring) + getGuideOffsetPx(ring, actor);
+    }
+
+    function setMarkerPosition(marker, ring, angleDeg) {
       const size = wheelShellEl.clientWidth;
       const center = size / 2;
-      const point = polar(size * radiusRatio, angleDeg);
+      const point = polar(getGuideRadiusPx(ring, "marker"), angleDeg);
       marker.style.left = `${center + point.x}px`;
       marker.style.top = `${center + point.y}px`;
     }
@@ -1069,7 +1123,7 @@
       }
 
       const sourceAngle = getRingAngle(sourceIndex, sourceRing);
-      const radius = wheelShellEl.clientWidth * getRingRadiusRatio(sourceRing);
+      const radius = getGuideRadiusPx(sourceRing, "finger");
       setFinderFingerPose(sourceAngle, radius, 0.9, sourceAngle + 90);
     }
 
@@ -1079,7 +1133,7 @@
       }
 
       const targetAngle = getRingAngle(targetIndex, targetRing);
-      const radius = wheelShellEl.clientWidth * getRingRadiusRatio(targetRing);
+      const radius = getGuideRadiusPx(targetRing, "finger");
       setFinderFingerPose(targetAngle, radius, 0.95, targetAngle + 90);
     }
 
@@ -1096,9 +1150,8 @@
         const targetAngle = getRingAngle(targetIndex, rings.targetRing);
         const angleDelta = ((targetAngle - sourceAngle + 540) % 360) - 180;
 
-        const size = wheelShellEl.clientWidth;
-        const sourceRadius = size * getRingRadiusRatio(rings.sourceRing);
-        const targetRadius = size * getRingRadiusRatio(rings.targetRing);
+        const sourceRadius = getGuideRadiusPx(rings.sourceRing, "finger");
+        const targetRadius = getGuideRadiusPx(rings.targetRing, "finger");
         const speedScale = profile ? profile.finderScale : 1;
         const arcDuration = Math.round((520 + (Math.abs(angleDelta) * 4.2)) * speedScale);
         const diveDuration = Math.round(300 * speedScale);
@@ -1160,7 +1213,7 @@
         const fromAngle = getRingAngle(fromIndex, ring);
         const toAngle = getRingAngle(toIndex, ring);
         const angleDelta = ((toAngle - fromAngle + 540) % 360) - 180;
-        const ringRadius = wheelShellEl.clientWidth * getRingRadiusRatio(ring);
+        const ringRadius = getGuideRadiusPx(ring, "finger");
         const speedScale = profile ? profile.edgeScale : 1;
         const duration = Math.round((320 + (Math.abs(angleDelta) * 3.4)) * speedScale);
         const startTime = performance.now();
@@ -1227,8 +1280,8 @@
       const sourceAngle = getRingAngle(sourceIndex, rings.sourceRing);
       const targetAngle = getRingAngle(targetIndex, rings.targetRing);
 
-      setMarkerPosition(sourceMarkerEl, getRingRadiusRatio(rings.sourceRing), sourceAngle);
-      setMarkerPosition(targetMarkerEl, getRingRadiusRatio(rings.targetRing), targetAngle);
+      setMarkerPosition(sourceMarkerEl, rings.sourceRing, sourceAngle);
+      setMarkerPosition(targetMarkerEl, rings.targetRing, targetAngle);
       showCipherBeam(sourceIndex, targetIndex, direction);
     }
 
@@ -1289,6 +1342,7 @@
 
     function clearFlyingLetters() {
       document.querySelectorAll(".flying-letter").forEach((node) => node.remove());
+      document.querySelectorAll(".morph-letter").forEach((node) => node.remove());
       document.querySelectorAll(".output-flash").forEach((node) => node.remove());
     }
 
@@ -1368,6 +1422,118 @@
           }
           resolve();
         }, { once: true });
+      });
+    }
+
+    function morphLetterAcrossWheel(sourceChar, targetChar, sourcePoint, targetPoint, token, profile) {
+      return new Promise((resolve) => {
+        if (token !== runToken) {
+          resolve();
+          return;
+        }
+
+        const morphDuration = profile ? profile.wheelMorphMs : 780;
+        const settleDuration = profile ? profile.wheelSettleMs : 280;
+        if (morphDuration <= 0) {
+          resolve();
+          return;
+        }
+
+        const shellRect = wheelShellEl.getBoundingClientRect();
+        const centerPoint = {
+          x: shellRect.left + (shellRect.width / 2),
+          y: shellRect.top + (shellRect.height / 2)
+        };
+        const midPoint = {
+          x: (sourcePoint.x + targetPoint.x) / 2,
+          y: (sourcePoint.y + targetPoint.y) / 2
+        };
+        const controlPoint = {
+          x: midPoint.x + ((centerPoint.x - midPoint.x) * 0.58),
+          y: midPoint.y + ((centerPoint.y - midPoint.y) * 0.58)
+        };
+
+        const chip = document.createElement("div");
+        chip.className = "morph-letter";
+        chip.textContent = sourceChar;
+        chip.style.left = `${sourcePoint.x}px`;
+        chip.style.top = `${sourcePoint.y}px`;
+        document.body.appendChild(chip);
+
+        const quadPoint = (t) => {
+          const oneMinus = 1 - t;
+          return {
+            x: (oneMinus * oneMinus * sourcePoint.x) + (2 * oneMinus * t * controlPoint.x) + (t * t * targetPoint.x),
+            y: (oneMinus * oneMinus * sourcePoint.y) + (2 * oneMinus * t * controlPoint.y) + (t * t * targetPoint.y)
+          };
+        };
+
+        const startTime = performance.now();
+        let switched = false;
+
+        const animateTravel = (now) => {
+          if (token !== runToken) {
+            chip.remove();
+            resolve();
+            return;
+          }
+
+          const progress = Math.min(1, (now - startTime) / morphDuration);
+          const t = easeInOutSine(progress);
+          const point = quadPoint(t);
+
+          if (!switched && progress >= 0.5) {
+            chip.textContent = targetChar;
+            chip.classList.add("to-target");
+            switched = true;
+          }
+
+          let scale;
+          if (progress < 0.55) {
+            scale = 1.04 + ((progress / 0.55) * 1.55);
+          } else {
+            scale = 2.59 - (((progress - 0.55) / 0.45) * 0.35);
+          }
+
+          const wobble = Math.sin(progress * Math.PI * 2) * scaleByWheel(3.2);
+          chip.style.left = `${point.x}px`;
+          chip.style.top = `${point.y + wobble}px`;
+          chip.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+          if (progress < 1) {
+            requestAnimationFrame(animateTravel);
+            return;
+          }
+
+          const settleStart = performance.now();
+          const animateSettle = (settleNow) => {
+            if (token !== runToken) {
+              chip.remove();
+              resolve();
+              return;
+            }
+
+            const settleProgress = Math.min(1, (settleNow - settleStart) / settleDuration);
+            const settleT = easeOutCubic(settleProgress);
+            const settleScale = 2.24 - (1.2 * settleT);
+            const bob = Math.sin((1 - settleProgress) * Math.PI) * scaleByWheel(4);
+
+            chip.style.left = `${targetPoint.x}px`;
+            chip.style.top = `${targetPoint.y - bob}px`;
+            chip.style.transform = `translate(-50%, -50%) scale(${settleScale})`;
+
+            if (settleProgress < 1) {
+              requestAnimationFrame(animateSettle);
+            } else {
+              chip.remove();
+              resolve();
+            }
+          };
+
+          requestAnimationFrame(animateSettle);
+        };
+
+        requestAnimationFrame(animateTravel);
       });
     }
 
@@ -1469,7 +1635,14 @@
         return;
       }
 
-      const targetNode = innerLetterNodes[step.targetIndex];
+      const wheelTargetPoint = getWheelPointForIndex(step.targetIndex, rings.targetRing);
+      await morphLetterAcrossWheel(step.inChar, step.outChar, wheelSourcePoint, wheelTargetPoint, token, profile);
+
+      if (token !== runToken) {
+        return;
+      }
+
+      const targetNode = getRingNodes(rings.targetRing)[step.targetIndex];
       if (targetNode) {
         targetNode.classList.remove("burst");
         void targetNode.offsetWidth;
@@ -1477,7 +1650,7 @@
         setTimeout(() => targetNode.classList.remove("burst"), 760);
       }
 
-      const startPoint = getWheelPointForIndex(step.targetIndex, rings.targetRing);
+      const startPoint = wheelTargetPoint;
       const endPoint = getTextPoint(outputIndex, targetTextEl);
       await flyLetterToOutput(step.outChar, startPoint, endPoint, token, profile.wheelToTextMs, true);
     }
