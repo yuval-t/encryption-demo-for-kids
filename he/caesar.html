@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>צוֹפֶן קֵיסָר בְּעִבְרִית</title>
+  <style>
+    :root {
+      --bg-start: #fff7d6;
+      --bg-end: #d9f7ff;
+      --card: rgba(255, 255, 255, 0.88);
+      --ink: #1f2a3a;
+      --muted: #5f6773;
+      --accent: #0e8d7d;
+      --accent-strong: #0a6f63;
+      --border: rgba(0, 0, 0, 0.1);
+      --shadow: 0 16px 40px rgba(30, 43, 67, 0.14);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Rubik", "Heebo", "Noto Sans Hebrew", sans-serif;
+      direction: rtl;
+      text-align: right;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 184, 0, 0.24) 0%, transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(0, 179, 155, 0.24) 0%, transparent 42%),
+        linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .panel {
+      width: min(980px, 100%);
+      direction: rtl;
+      text-align: right;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+      padding: clamp(18px, 3vw, 28px);
+      animation: fadeSlide 480ms ease-out both;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      letter-spacing: 0.01em;
+    }
+
+    .sub {
+      margin: 8px 0 18px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .switch-row {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .switch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #17427d;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(20, 54, 96, 0.16);
+      box-shadow: 0 8px 18px rgba(25, 58, 96, 0.12);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    .switch-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(25, 58, 96, 0.16);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .switch-link:focus-visible {
+      outline: 2px solid rgba(15, 132, 169, 0.45);
+      outline-offset: 2px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .shift-row,
+    .speed-row,
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      line-height: 1.5;
+      background: #ffffff;
+      color: #151d29;
+    }
+
+    textarea:focus,
+    input:focus,
+    button:focus {
+      outline: 2px solid rgba(14, 141, 125, 0.35);
+      outline-offset: 1px;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 650;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(14, 141, 125, 0.25);
+    }
+
+    .button.primary:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    .button.ghost {
+      background: #edf3f8;
+      color: #1f2a3a;
+    }
+
+    .button.ghost:hover {
+      background: #dfe9f2;
+      transform: translateY(-1px);
+    }
+
+    .button:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    input[type="range"] {
+      width: min(280px, 100%);
+      accent-color: var(--accent);
+    }
+
+    .speed-pill {
+      font-weight: 700;
+      background: #e8f7f3;
+      color: #0c6f60;
+      border: 1px solid rgba(12, 111, 96, 0.18);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.9rem;
+    }
+
+    .wheel-stage {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(230, 245, 253, 0.74));
+      padding: 14px;
+      animation: stageBreath 7.5s ease-in-out infinite;
+    }
+
+    @keyframes stageBreath {
+      0% {
+        box-shadow: inset 0 0 0 0 rgba(109, 172, 255, 0.14);
+      }
+      50% {
+        box-shadow: inset 0 0 0 8px rgba(109, 172, 255, 0.08);
+      }
+      100% {
+        box-shadow: inset 0 0 0 0 rgba(109, 172, 255, 0.14);
+      }
+    }
+
+    .wheel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #334762;
+      font-weight: 620;
+      flex-wrap: wrap;
+    }
+
+    .wheel-head small {
+      color: #57657a;
+      font-weight: 540;
+    }
+
+    .wheel-area {
+      margin-top: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-shell {
+      position: relative;
+      width: min(88vw, 430px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 26% 22%, rgba(255, 255, 255, 0.96) 0 16%, transparent 36%),
+        linear-gradient(145deg, #f5f9ff, #e9f0f9);
+      box-shadow:
+        inset 0 0 0 2px rgba(40, 61, 88, 0.16),
+        0 18px 38px rgba(31, 49, 74, 0.22);
+    }
+
+    .orbit-glow {
+      position: absolute;
+      inset: -7%;
+      border-radius: 50%;
+      background:
+        conic-gradient(
+          from 0deg,
+          rgba(72, 126, 255, 0.08) 0deg,
+          rgba(31, 196, 160, 0.06) 70deg,
+          rgba(255, 210, 106, 0.09) 140deg,
+          rgba(72, 126, 255, 0.08) 220deg,
+          rgba(31, 196, 160, 0.05) 300deg,
+          rgba(72, 126, 255, 0.08) 360deg
+        );
+      mix-blend-mode: screen;
+      opacity: 0.72;
+      filter: blur(7px);
+      animation: orbitSweep 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes orbitSweep {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .wheel-shell::before {
+      content: "";
+      position: absolute;
+      inset: 1.8%;
+      border-radius: 50%;
+      border: 2px solid rgba(51, 72, 98, 0.22);
+      pointer-events: none;
+    }
+
+    .outer-band {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from -90deg,
+        rgba(35, 56, 82, 0.34) 0 0.85deg,
+        rgba(0, 0, 0, 0) 0.85deg 16.3636deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 62%, #000 62% 79%, transparent 79%);
+      mask: radial-gradient(circle, transparent 0 62%, #000 62% 79%, transparent 79%);
+      opacity: 0.76;
+      pointer-events: none;
+    }
+
+    .wheel-spokes {
+      position: absolute;
+      inset: 20%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from -90deg,
+        rgba(34, 57, 82, 0.28) 0 0.9deg,
+        rgba(0, 0, 0, 0) 0.9deg 16.3636deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 11%, #000 11% 100%);
+      mask: radial-gradient(circle, transparent 0 11%, #000 11% 100%);
+      pointer-events: none;
+    }
+
+    .inner-rotor {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      transform: rotate(0deg);
+      transform-origin: 50% 50%;
+      transition: transform var(--rot-ms, 1600ms) cubic-bezier(0.18, 0.88, 0.22, 1);
+      will-change: transform;
+      z-index: 3;
+    }
+
+    .inner-rotor.no-transition {
+      transition: none;
+    }
+
+    .inner-band {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from -90deg,
+        rgba(26, 45, 71, 0.34) 0 0.8deg,
+        rgba(0, 0, 0, 0) 0.8deg 16.3636deg
+      );
+      -webkit-mask: radial-gradient(circle, transparent 0 56%, #000 56% 78%, transparent 78%);
+      mask: radial-gradient(circle, transparent 0 56%, #000 56% 78%, transparent 78%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .letter-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+    }
+
+    .wheel-letter {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      transform: translate(-50%, -50%) scale(1);
+      border-radius: 999px;
+      font-size: 1.25rem;
+      font-weight: 650;
+      color: #1d2f4a;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      user-select: none;
+    }
+
+    #outerRing .wheel-letter {
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(22, 45, 68, 0.12);
+    }
+
+    #innerRing .wheel-letter {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(22, 45, 68, 0.13);
+    }
+
+    .wheel-letter.active-source {
+      color: #0b2f77;
+      background: rgba(59, 126, 252, 0.26);
+      box-shadow: 0 0 0 3px rgba(51, 116, 239, 0.2);
+    }
+
+    .wheel-letter.active-target {
+      color: #0a614b;
+      background: rgba(21, 168, 130, 0.27);
+      box-shadow: 0 0 0 3px rgba(21, 168, 130, 0.24);
+    }
+
+    .wheel-letter.burst {
+      animation: letterBurst 760ms cubic-bezier(0.2, 0.86, 0.18, 1);
+    }
+
+    @keyframes letterBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+      34% {
+        transform: translate(-50%, -50%) scale(1.72) rotate(-5deg);
+        filter: drop-shadow(0 0 14px rgba(58, 134, 255, 0.58));
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(1.16) rotate(2deg);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        filter: drop-shadow(0 0 0 rgba(58, 134, 255, 0));
+      }
+    }
+
+    .wheel-core {
+      position: absolute;
+      inset: 44%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff9d4, #efcf85 72%, #c89e4c);
+      box-shadow:
+        0 2px 8px rgba(46, 33, 9, 0.35),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .align-notch {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 17px solid rgba(26, 77, 129, 0.74);
+      transform: translateX(-50%);
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.26));
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .marker {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.74);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    .marker.visible {
+      opacity: 1;
+    }
+
+    .marker.source {
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid #2f76ff;
+      box-shadow: 0 0 0 4px rgba(47, 118, 255, 0.2);
+    }
+
+    .marker.target {
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid #0aa379;
+      box-shadow: 0 0 0 4px rgba(10, 163, 121, 0.2);
+    }
+
+    .finder-finger {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      display: none;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 0.92rem;
+      line-height: 1;
+      color: #ffe08f;
+      text-shadow:
+        0 0 6px rgba(255, 215, 117, 0.95),
+        0 0 16px rgba(255, 155, 73, 0.7);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.8), rgba(255, 248, 214, 0.3) 55%, rgba(255, 248, 214, 0));
+      transform: translate(-50%, -50%) scale(0.72) rotate(0deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+      transition: opacity 220ms ease;
+    }
+
+    .finder-finger::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 236, 168, 0.64), rgba(255, 236, 168, 0));
+      animation: fingerHalo 1.4s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    .finder-finger.visible {
+      opacity: 1;
+    }
+
+    .finder-finger.searching {
+      animation: fingerTwinkle 1.1s ease-in-out infinite;
+    }
+
+    @keyframes fingerHalo {
+      0% {
+        transform: scale(0.7);
+        opacity: 0.22;
+      }
+      50% {
+        transform: scale(1.2);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(0.7);
+        opacity: 0.22;
+      }
+    }
+
+    @keyframes fingerTwinkle {
+      0% {
+        filter: saturate(1);
+      }
+      50% {
+        filter: saturate(1.5);
+      }
+      100% {
+        filter: saturate(1);
+      }
+    }
+
+    .marker.pulse {
+      animation: markerPulse 900ms cubic-bezier(0.2, 0.84, 0.2, 1);
+    }
+
+    @keyframes markerPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.42);
+      }
+      38% {
+        transform: translate(-50%, -50%) scale(1.46);
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(0.94);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(0.74);
+      }
+    }
+
+    .beam-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .beam-path {
+      fill: none;
+      stroke: url(#beamGradient);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 8 11;
+      opacity: 0;
+      filter: drop-shadow(0 0 8px rgba(42, 140, 255, 0.55));
+    }
+
+    .beam-path.active {
+      animation: beamPulse 980ms cubic-bezier(0.24, 0.84, 0.26, 1);
+    }
+
+    .wheel-shell[data-mode="decrypt"] .orbit-glow {
+      filter: blur(7px) hue-rotate(155deg);
+      opacity: 0.66;
+    }
+
+    .wheel-shell[data-mode="decrypt"] .marker.target {
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid #d7882a;
+      box-shadow: 0 0 0 4px rgba(215, 136, 42, 0.24);
+    }
+
+    .wheel-shell[data-mode="decrypt"] .beam-path {
+      filter: drop-shadow(0 0 9px rgba(215, 136, 42, 0.62));
+    }
+
+    .wheel-shell[data-mode="decrypt"] .finder-finger {
+      color: #ffd6a6;
+      text-shadow:
+        0 0 7px rgba(255, 188, 112, 0.95),
+        0 0 17px rgba(255, 134, 62, 0.72);
+    }
+
+    @keyframes beamPulse {
+      0% {
+        opacity: 0;
+        stroke-dashoffset: 60;
+        stroke-width: 2;
+      }
+      28% {
+        opacity: 0.95;
+        stroke-width: 5;
+      }
+      100% {
+        opacity: 0;
+        stroke-dashoffset: -40;
+        stroke-width: 3.2;
+      }
+    }
+
+    .section-title {
+      margin: 14px 0 8px;
+      font-weight: 700;
+    }
+
+    .transfer-stack .box-label {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .between-actions {
+      margin: 12px 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .direction-btn {
+      min-width: 180px;
+      font-size: 1rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .direction-btn .arrow {
+      font-size: 1.08rem;
+      margin-inline-start: 6px;
+    }
+
+    .meta {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .flying-letter {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 60;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #0e4a97;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(18, 58, 97, 0.22);
+      border-radius: 999px;
+      padding: 4px 10px;
+      pointer-events: none;
+      box-shadow: 0 12px 26px rgba(26, 54, 98, 0.28);
+      transform: translate(-50%, -50%) translate(0, 0) scale(1);
+      opacity: 0;
+      user-select: none;
+    }
+
+    .morph-letter {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 59;
+      font-size: 1.62rem;
+      font-weight: 760;
+      color: #0c468f;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(21, 66, 115, 0.22);
+      border-radius: 999px;
+      padding: 4px 12px;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.96;
+      pointer-events: none;
+      box-shadow: 0 12px 24px rgba(20, 55, 100, 0.26);
+      user-select: none;
+      will-change: left, top, transform, color, border-color, box-shadow;
+      transition: color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .morph-letter.to-target {
+      color: #0a7056;
+      border-color: rgba(18, 120, 92, 0.3);
+      box-shadow: 0 14px 28px rgba(14, 94, 72, 0.3);
+    }
+
+    .flying-letter.go {
+      animation: letterFly var(--fly-duration, 1200ms) cubic-bezier(0.17, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes letterFly {
+      0% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(1);
+        opacity: 0;
+      }
+      20% {
+        transform: translate(-50%, -50%) translate(0, 0) scale(2.55);
+        opacity: 1;
+      }
+      58% {
+        transform: translate(-50%, -50%) translate(calc(var(--dx) * 0.58), calc((var(--dy) * 0.58) - var(--arc))) scale(1.24);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.7);
+        opacity: 0.12;
+      }
+    }
+
+    .output-flash {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(98, 184, 255, 0.95), rgba(98, 184, 255, 0));
+      pointer-events: none;
+      z-index: 62;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: outputFlash 540ms ease-out forwards;
+    }
+
+    @keyframes outputFlash {
+      0% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(0.3);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.8);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .wheel-shell {
+        width: min(92vw, 390px);
+      }
+
+      .wheel-letter {
+        width: 30px;
+        height: 30px;
+        font-size: 1.11rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .actions .button {
+        flex: 1 1 calc(50% - 8px);
+      }
+
+      .between-actions .button {
+        flex: 1 1 calc(50% - 8px);
+      }
+
+      .switch-row {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <div class="switch-row">
+      <a class="switch-link" href="transformation-table.html">צוֹפֶן טַבְלַת הֲמָרָה ↗</a>
+    </div>
+    <h1>צוֹפֶן קֵיסָר בְּעִבְרִית</h1>
+    <p class="sub">
+      הַצְפֵּן אוֹ פַּעְנֵחַ טֶקְסְט עִבְרִי בְּאֶמְצָעוּת הַזָּזָה. אוֹתִיּוֹת סוֹפִיּוֹת (<strong>ךםןףץ</strong>) נֶחְשָׁבוֹת כְּמוֹ (<strong>כמנפצ</strong>) בַּהֲמָרָה.
+    </p>
+
+    <section class="controls">
+      <div class="shift-row">
+        <label for="shift">מִסְפַּר הַזָּזָה:</label>
+        <input id="shift" type="number" value="3" step="1" />
+      </div>
+      <div class="speed-row">
+        <label for="speedRange">מְהִירוּת הָאַנִּימַצְיָה:</label>
+        <span>מִיָּדִי</span>
+        <input id="speedRange" type="range" min="0" max="100" value="46" />
+        <span>אִטִּי</span>
+        <span id="speedPill" class="speed-pill">מְאוּזָּן</span>
+      </div>
+      <div class="actions">
+        <button class="button ghost" id="copyBtn" type="button">הַעְתֵּק תּוֹצָאָה אַחֲרוֹנָה</button>
+        <button class="button ghost" id="clearBtn" type="button">נַקֵּה</button>
+      </div>
+    </section>
+
+    <section class="wheel-stage" aria-label="גַּלְגַּל קֵיסָר מוּנְפָּשׁ">
+      <div class="wheel-head">
+        <span>גַּלְגַּל צוֹפֶן מוּנְפָּשׁ</span>
+        <small id="wheelMode">הַגַּלְגַּל מְיוּשָּׁר</small>
+      </div>
+      <div class="wheel-area">
+        <div class="wheel-shell" id="wheelShell" aria-hidden="true">
+          <div class="orbit-glow"></div>
+          <div class="outer-band"></div>
+          <div class="wheel-spokes"></div>
+          <div class="inner-rotor" id="innerRotor">
+            <div class="inner-band"></div>
+            <div class="letter-layer" id="innerRing"></div>
+          </div>
+          <svg class="beam-layer" id="beamLayer" aria-hidden="true">
+            <defs>
+              <linearGradient id="beamGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(80, 148, 255, 0.2)"></stop>
+                <stop offset="45%" stop-color="rgba(114, 229, 255, 0.95)"></stop>
+                <stop offset="100%" stop-color="rgba(13, 211, 152, 0.32)"></stop>
+              </linearGradient>
+            </defs>
+            <path class="beam-path" id="beamPath"></path>
+          </svg>
+          <div class="letter-layer" id="outerRing"></div>
+          <div class="wheel-core"></div>
+          <div class="align-notch"></div>
+          <div class="marker source" id="sourceMarker"></div>
+          <div class="marker target" id="targetMarker"></div>
+          <div class="finder-finger" id="finderFinger" aria-hidden="true">☝</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="transfer-stack">
+      <label class="box-label" for="inputText">תֵּיבָה עֶלְיוֹנָה (מָקוֹר לְהַצְפָּנָה, יַעַד לְפִעְנוּחַ)</label>
+      <textarea id="inputText" dir="rtl" placeholder="טֶקְסְט עֶלְיוֹן..."></textarea>
+
+      <div class="between-actions">
+        <button class="button primary direction-btn" id="encryptBtn" type="button">הַצְפֵּן <span class="arrow">↓</span></button>
+        <button class="button primary direction-btn" id="decryptBtn" type="button">פַּעְנֵחַ <span class="arrow">↑</span></button>
+      </div>
+
+      <label class="box-label" for="outputText">תֵּיבָה תַּחְתּוֹנָה (יַעַד לְהַצְפָּנָה, מָקוֹר לְפִעְנוּחַ)</label>
+      <textarea id="outputText" dir="rtl" placeholder="טֶקְסְט תַּחְתּוֹן..."></textarea>
+    </section>
+
+    <div class="meta">
+      <span id="statusText">מוּכָן</span>
+      <span id="countText">אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0</span>
+    </div>
+  </main>
+
+  <script>
+    const ALPHABET = [..."אבגדהוזחטיכלמנסעפצקרשת"];
+
+    const FINAL_TO_NORMAL = {
+      "ך": "כ",
+      "ם": "מ",
+      "ן": "נ",
+      "ף": "פ",
+      "ץ": "צ"
+    };
+
+    const NORMAL_TO_FINAL = {
+      "כ": "ך",
+      "מ": "ם",
+      "נ": "ן",
+      "פ": "ף",
+      "צ": "ץ"
+    };
+
+    const START_ANGLE = -90;
+    const STEP_ANGLE = 360 / ALPHABET.length;
+    const OUTER_RADIUS_RATIO = 0.445;
+    const INNER_ROTOR_INSET_RATIO = 0.14;
+    const INNER_RADIUS_RATIO = 0.315;
+    const INNER_RADIUS_IN_ROTOR_RATIO = INNER_RADIUS_RATIO / (1 - (INNER_ROTOR_INSET_RATIO * 2));
+
+    const alphabetIndex = new Map(ALPHABET.map((letter, index) => [letter, index]));
+    const hebrewLetterPattern = /[א-ת]/;
+
+    const inputTextEl = document.getElementById("inputText");
+    const outputTextEl = document.getElementById("outputText");
+    const shiftEl = document.getElementById("shift");
+    const speedRangeEl = document.getElementById("speedRange");
+    const speedPillEl = document.getElementById("speedPill");
+    const statusTextEl = document.getElementById("statusText");
+    const countTextEl = document.getElementById("countText");
+    const wheelModeEl = document.getElementById("wheelMode");
+
+    const encryptBtn = document.getElementById("encryptBtn");
+    const decryptBtn = document.getElementById("decryptBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const wheelShellEl = document.getElementById("wheelShell");
+    const innerRotorEl = document.getElementById("innerRotor");
+    const outerRingEl = document.getElementById("outerRing");
+    const innerRingEl = document.getElementById("innerRing");
+    const sourceMarkerEl = document.getElementById("sourceMarker");
+    const targetMarkerEl = document.getElementById("targetMarker");
+    const beamLayerEl = document.getElementById("beamLayer");
+    const beamPathEl = document.getElementById("beamPath");
+    const finderFingerEl = document.getElementById("finderFinger");
+
+    let outerLetterNodes = [];
+    let innerLetterNodes = [];
+    let wheelRotationDeg = 0;
+    let activeSourceIndex = null;
+    let activeTargetIndex = null;
+    let activeSourceRing = "outer";
+    let activeTargetRing = "inner";
+    let activeDirection = "encrypt";
+    let runToken = 0;
+    let fingerMotionId = 0;
+    let lastResultFieldEl = outputTextEl;
+
+    function mod(n, m) {
+      return ((n % m) + m) % m;
+    }
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function polar(radius, angleDeg) {
+      const radians = (angleDeg * Math.PI) / 180;
+      return {
+        x: Math.cos(radians) * radius,
+        y: Math.sin(radians) * radius
+      };
+    }
+
+    function getRingsForDirection(direction = activeDirection) {
+      if (direction === "decrypt") {
+        return { sourceRing: "inner", targetRing: "outer" };
+      }
+      return { sourceRing: "outer", targetRing: "inner" };
+    }
+
+    function getRingRadiusRatio(ring) {
+      return ring === "inner" ? INNER_RADIUS_RATIO : OUTER_RADIUS_RATIO;
+    }
+
+    function getRingAngle(index, ring) {
+      const base = START_ANGLE + (index * STEP_ANGLE);
+      return ring === "inner" ? base + wheelRotationDeg : base;
+    }
+
+    function getRingNodes(ring) {
+      return ring === "inner" ? innerLetterNodes : outerLetterNodes;
+    }
+
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - ((1 - t) ** 3);
+    }
+
+    function normalizeFinalLetter(char) {
+      return FINAL_TO_NORMAL[char] || char;
+    }
+
+    function parseShift() {
+      const shiftRaw = Number.parseInt(shiftEl.value, 10);
+      return Number.isNaN(shiftRaw) ? 0 : shiftRaw;
+    }
+
+    function parseSpeedProfile() {
+      const v = Number.parseInt(speedRangeEl.value, 10) || 0;
+
+      if (v <= 0) {
+        return {
+          instant: true,
+          label: "מִיָּדִי",
+          sourceToWheelMs: 0,
+          wheelMorphMs: 0,
+          wheelSettleMs: 0,
+          rotateScale: 0,
+          finderScale: 0,
+          edgeScale: 0,
+          wheelToTextMs: 0,
+          stepGapMs: 0
+        };
+      }
+
+      const factor = v / 100;
+      let label = "מָהִיר";
+      if (v >= 80) {
+        label = "אִטִּי מְאֹד";
+      } else if (v >= 60) {
+        label = "אִטִּי";
+      } else if (v >= 40) {
+        label = "מְאוּזָּן";
+      }
+
+      return {
+        instant: false,
+        label,
+        sourceToWheelMs: Math.round(120 + (factor * 900)),
+        wheelMorphMs: Math.round(320 + (factor * 1380)),
+        wheelSettleMs: Math.round(110 + (factor * 560)),
+        rotateScale: 0.45 + (factor * 1.6),
+        finderScale: 0.5 + (factor * 1.5),
+        edgeScale: 0.45 + (factor * 1.4),
+        wheelToTextMs: Math.round(260 + (factor * 1300)),
+        stepGapMs: Math.round(10 + (factor * 130))
+      };
+    }
+
+    function refreshSpeedPill() {
+      speedPillEl.textContent = parseSpeedProfile().label;
+    }
+
+    function shiftChar(char, shift) {
+      const normalized = normalizeFinalLetter(char);
+      const index = alphabetIndex.get(normalized);
+
+      if (index === undefined) {
+        return normalized;
+      }
+
+      const shiftedIndex = mod(index + shift, ALPHABET.length);
+      return ALPHABET[shiftedIndex];
+    }
+
+    function applyFinalFormsAtWordEnds(text) {
+      const chars = [...text];
+
+      for (let i = 0; i < chars.length; i += 1) {
+        const current = chars[i];
+        const finalVersion = NORMAL_TO_FINAL[current];
+
+        if (!finalVersion) {
+          continue;
+        }
+
+        const nextChar = chars[i + 1];
+        if (!nextChar || !hebrewLetterPattern.test(nextChar)) {
+          chars[i] = finalVersion;
+        }
+      }
+
+      return chars.join("");
+    }
+
+    function buildRingLetters(layer, storage) {
+      layer.innerHTML = "";
+      storage.length = 0;
+
+      ALPHABET.forEach((letter, index) => {
+        const node = document.createElement("span");
+        node.className = "wheel-letter";
+        node.dataset.index = String(index);
+        node.textContent = letter;
+        layer.appendChild(node);
+        storage.push(node);
+      });
+    }
+
+    function placeLetterNodes() {
+      const outerCenter = outerRingEl.clientWidth / 2;
+      const outerRadius = outerRingEl.clientWidth * OUTER_RADIUS_RATIO;
+
+      outerLetterNodes.forEach((node, index) => {
+        const angle = START_ANGLE + (index * STEP_ANGLE);
+        const point = polar(outerRadius, angle);
+        node.style.left = `${outerCenter + point.x}px`;
+        node.style.top = `${outerCenter + point.y}px`;
+      });
+
+      const innerCenter = innerRingEl.clientWidth / 2;
+      const innerRadius = innerRingEl.clientWidth * INNER_RADIUS_IN_ROTOR_RATIO;
+
+      innerLetterNodes.forEach((node, index) => {
+        const angle = START_ANGLE + (index * STEP_ANGLE);
+        const point = polar(innerRadius, angle);
+        node.style.left = `${innerCenter + point.x}px`;
+        node.style.top = `${innerCenter + point.y}px`;
+      });
+
+      if (activeSourceIndex !== null && activeTargetIndex !== null) {
+        positionMarkers(activeSourceIndex, activeTargetIndex, activeDirection);
+        if (finderFingerEl.classList.contains("visible") && !finderFingerEl.classList.contains("searching")) {
+          setFinderFingerToTarget(activeTargetIndex, activeTargetRing);
+        }
+      }
+    }
+
+    function triggerPulse(element) {
+      element.classList.remove("pulse");
+      // Force reflow so pulse can restart for each letter.
+      void element.offsetWidth;
+      element.classList.add("pulse");
+    }
+
+    function scaleByWheel(px) {
+      return (wheelShellEl.clientWidth / 430) * px;
+    }
+
+    function getRingRadiusPx(ring) {
+      return wheelShellEl.clientWidth * getRingRadiusRatio(ring);
+    }
+
+    function getGuideOffsetPx(ring, actor = "marker") {
+      const base = actor === "finger"
+        ? (ring === "outer" ? 12 : 18)
+        : (ring === "outer" ? 11 : 13);
+      const scaled = scaleByWheel(base);
+      return ring === "inner" ? -scaled : scaled;
+    }
+
+    function getGuideRadiusPx(ring, actor = "marker") {
+      return getRingRadiusPx(ring) + getGuideOffsetPx(ring, actor);
+    }
+
+    function setMarkerPosition(marker, ring, angleDeg) {
+      const size = wheelShellEl.clientWidth;
+      const center = size / 2;
+      const point = polar(getGuideRadiusPx(ring, "marker"), angleDeg);
+      marker.style.left = `${center + point.x}px`;
+      marker.style.top = `${center + point.y}px`;
+    }
+
+    function setFinderFingerPose(angleDeg, radius, scale, tiltDeg) {
+      const size = wheelShellEl.clientWidth;
+      const center = size / 2;
+      const point = polar(radius, angleDeg);
+      finderFingerEl.style.left = `${center + point.x}px`;
+      finderFingerEl.style.top = `${center + point.y}px`;
+      finderFingerEl.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${tiltDeg}deg)`;
+    }
+
+    function hideFinderFinger() {
+      finderFingerEl.classList.remove("visible", "searching");
+    }
+
+    function setFinderFingerToSource(sourceIndex, sourceRing = "outer") {
+      if (!Number.isInteger(sourceIndex)) {
+        return;
+      }
+
+      const sourceAngle = getRingAngle(sourceIndex, sourceRing);
+      const radius = getGuideRadiusPx(sourceRing, "finger");
+      setFinderFingerPose(sourceAngle, radius, 0.9, sourceAngle + 90);
+    }
+
+    function setFinderFingerToTarget(targetIndex, targetRing = "inner") {
+      if (!Number.isInteger(targetIndex)) {
+        return;
+      }
+
+      const targetAngle = getRingAngle(targetIndex, targetRing);
+      const radius = getGuideRadiusPx(targetRing, "finger");
+      setFinderFingerPose(targetAngle, radius, 0.95, targetAngle + 90);
+    }
+
+    function moveFinderFinger(sourceIndex, targetIndex, token, profile, direction = activeDirection) {
+      return new Promise((resolve) => {
+        if (token !== runToken) {
+          resolve();
+          return;
+        }
+
+        const rings = getRingsForDirection(direction);
+        const motionId = ++fingerMotionId;
+        const sourceAngle = getRingAngle(sourceIndex, rings.sourceRing);
+        const targetAngle = getRingAngle(targetIndex, rings.targetRing);
+        const angleDelta = ((targetAngle - sourceAngle + 540) % 360) - 180;
+
+        const sourceRadius = getGuideRadiusPx(rings.sourceRing, "finger");
+        const targetRadius = getGuideRadiusPx(rings.targetRing, "finger");
+        const speedScale = profile ? profile.finderScale : 1;
+        const arcDuration = Math.round((520 + (Math.abs(angleDelta) * 4.2)) * speedScale);
+        const diveDuration = Math.round(300 * speedScale);
+        const totalDuration = arcDuration + diveDuration;
+        const startTime = performance.now();
+
+        finderFingerEl.classList.add("visible", "searching");
+        setFinderFingerToSource(sourceIndex, rings.sourceRing);
+
+        const animate = (now) => {
+          if (token !== runToken || motionId !== fingerMotionId) {
+            resolve();
+            return;
+          }
+
+          const elapsed = now - startTime;
+          let angle;
+          let radius;
+          let scale;
+          let tilt;
+
+          if (elapsed <= arcDuration) {
+            const t = easeInOutSine(elapsed / arcDuration);
+            angle = sourceAngle + (angleDelta * t);
+            radius = sourceRadius;
+            scale = 0.9 + (0.1 * t);
+            tilt = angle + 90;
+          } else {
+            const t = easeOutCubic(Math.min(1, (elapsed - arcDuration) / diveDuration));
+            angle = sourceAngle + angleDelta;
+            radius = sourceRadius + ((targetRadius - sourceRadius) * t);
+            scale = 1 + (0.05 * t);
+            tilt = angle + 90;
+          }
+
+          setFinderFingerPose(angle, radius, scale, tilt);
+
+          if (elapsed < totalDuration) {
+            requestAnimationFrame(animate);
+          } else {
+            finderFingerEl.classList.remove("searching");
+            setFinderFingerToTarget(targetIndex, rings.targetRing);
+            resolve();
+          }
+        };
+
+        requestAnimationFrame(animate);
+      });
+    }
+
+    function moveFinderFingerOnEdge(fromIndex, toIndex, token, profile, ring = "outer") {
+      return new Promise((resolve) => {
+        if (token !== runToken || !Number.isInteger(fromIndex) || !Number.isInteger(toIndex)) {
+          resolve();
+          return;
+        }
+
+        const motionId = ++fingerMotionId;
+        const fromAngle = getRingAngle(fromIndex, ring);
+        const toAngle = getRingAngle(toIndex, ring);
+        const angleDelta = ((toAngle - fromAngle + 540) % 360) - 180;
+        const ringRadius = getGuideRadiusPx(ring, "finger");
+        const speedScale = profile ? profile.edgeScale : 1;
+        const duration = Math.round((320 + (Math.abs(angleDelta) * 3.4)) * speedScale);
+        const startTime = performance.now();
+
+        finderFingerEl.classList.add("visible", "searching");
+        setFinderFingerPose(fromAngle, ringRadius, 0.92, fromAngle + 90);
+
+        const animate = (now) => {
+          if (token !== runToken || motionId !== fingerMotionId) {
+            resolve();
+            return;
+          }
+
+          const progress = Math.min(1, (now - startTime) / duration);
+          const t = easeInOutSine(progress);
+          const angle = fromAngle + (angleDelta * t);
+          const scale = 0.92 + (Math.sin(t * Math.PI) * 0.08);
+          setFinderFingerPose(angle, ringRadius, scale, angle + 90);
+
+          if (progress < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            setFinderFingerPose(toAngle, ringRadius, 0.92, toAngle + 90);
+            finderFingerEl.classList.remove("searching");
+            resolve();
+          }
+        };
+
+        requestAnimationFrame(animate);
+      });
+    }
+
+    function hideCipherBeam() {
+      beamPathEl.classList.remove("active");
+      beamPathEl.removeAttribute("d");
+    }
+
+    function showCipherBeam(sourceIndex, targetIndex, direction = activeDirection) {
+      const rings = getRingsForDirection(direction);
+      const sourcePoint = getWheelPointForIndex(sourceIndex, rings.sourceRing);
+      const targetPoint = getWheelPointForIndex(targetIndex, rings.targetRing);
+      const shellRect = wheelShellEl.getBoundingClientRect();
+      const localSourceX = sourcePoint.x - shellRect.left;
+      const localSourceY = sourcePoint.y - shellRect.top;
+      const localTargetX = targetPoint.x - shellRect.left;
+      const localTargetY = targetPoint.y - shellRect.top;
+      const centerX = shellRect.width / 2;
+      const centerY = shellRect.height / 2;
+      const midX = (localSourceX + localTargetX) / 2;
+      const midY = (localSourceY + localTargetY) / 2;
+      const controlX = midX + ((centerX - midX) * 0.42);
+      const controlY = midY + ((centerY - midY) * 0.42);
+
+      beamLayerEl.setAttribute("viewBox", `0 0 ${shellRect.width} ${shellRect.height}`);
+      beamPathEl.setAttribute("d", `M ${localSourceX} ${localSourceY} Q ${controlX} ${controlY} ${localTargetX} ${localTargetY}`);
+
+      beamPathEl.classList.remove("active");
+      void beamPathEl.getBoundingClientRect();
+      beamPathEl.classList.add("active");
+    }
+
+    function positionMarkers(sourceIndex, targetIndex, direction = activeDirection) {
+      const rings = getRingsForDirection(direction);
+      const sourceAngle = getRingAngle(sourceIndex, rings.sourceRing);
+      const targetAngle = getRingAngle(targetIndex, rings.targetRing);
+
+      setMarkerPosition(sourceMarkerEl, rings.sourceRing, sourceAngle);
+      setMarkerPosition(targetMarkerEl, rings.targetRing, targetAngle);
+      showCipherBeam(sourceIndex, targetIndex, direction);
+    }
+
+    function clearWheelHighlights() {
+      if (activeSourceIndex !== null) {
+        getRingNodes(activeSourceRing)[activeSourceIndex]?.classList.remove("active-source");
+      }
+
+      if (activeTargetIndex !== null) {
+        getRingNodes(activeTargetRing)[activeTargetIndex]?.classList.remove("active-target");
+      }
+
+      activeSourceIndex = null;
+      activeTargetIndex = null;
+      activeSourceRing = "outer";
+      activeTargetRing = "inner";
+      activeDirection = "encrypt";
+      sourceMarkerEl.classList.remove("visible", "pulse");
+      targetMarkerEl.classList.remove("visible", "pulse");
+      fingerMotionId += 1;
+      hideFinderFinger();
+      hideCipherBeam();
+    }
+
+    function highlightWheelMapping(sourceIndex, targetIndex, direction = activeDirection) {
+      if (!Number.isInteger(sourceIndex) || !Number.isInteger(targetIndex)) {
+        clearWheelHighlights();
+        return;
+      }
+
+      const rings = getRingsForDirection(direction);
+      const sourceNodes = getRingNodes(rings.sourceRing);
+      const targetNodes = getRingNodes(rings.targetRing);
+
+      if (activeSourceIndex !== null && (activeSourceIndex !== sourceIndex || activeSourceRing !== rings.sourceRing)) {
+        getRingNodes(activeSourceRing)[activeSourceIndex]?.classList.remove("active-source");
+      }
+
+      if (activeTargetIndex !== null && (activeTargetIndex !== targetIndex || activeTargetRing !== rings.targetRing)) {
+        getRingNodes(activeTargetRing)[activeTargetIndex]?.classList.remove("active-target");
+      }
+
+      activeSourceIndex = sourceIndex;
+      activeTargetIndex = targetIndex;
+      activeSourceRing = rings.sourceRing;
+      activeTargetRing = rings.targetRing;
+      activeDirection = direction;
+
+      sourceNodes[sourceIndex]?.classList.add("active-source");
+      targetNodes[targetIndex]?.classList.add("active-target");
+      positionMarkers(sourceIndex, targetIndex, direction);
+
+      sourceMarkerEl.classList.add("visible");
+      targetMarkerEl.classList.add("visible");
+      triggerPulse(sourceMarkerEl);
+      triggerPulse(targetMarkerEl);
+    }
+
+    function clearFlyingLetters() {
+      document.querySelectorAll(".flying-letter").forEach((node) => node.remove());
+      document.querySelectorAll(".morph-letter").forEach((node) => node.remove());
+      document.querySelectorAll(".output-flash").forEach((node) => node.remove());
+    }
+
+    function flashOutputPoint(point, token) {
+      if (token !== runToken) {
+        return;
+      }
+
+      const flash = document.createElement("div");
+      flash.className = "output-flash";
+      flash.style.left = `${point.x}px`;
+      flash.style.top = `${point.y}px`;
+      document.body.appendChild(flash);
+      flash.addEventListener("animationend", () => {
+        flash.remove();
+      }, { once: true });
+    }
+
+    function getWheelPointForIndex(index, ring) {
+      const shellRect = wheelShellEl.getBoundingClientRect();
+      const centerX = shellRect.left + (shellRect.width / 2);
+      const centerY = shellRect.top + (shellRect.height / 2);
+      const radiusRatio = ring === "outer" ? OUTER_RADIUS_RATIO : INNER_RADIUS_RATIO;
+      const angle = START_ANGLE + (index * STEP_ANGLE) + (ring === "inner" ? wheelRotationDeg : 0);
+      const point = polar(shellRect.width * radiusRatio, angle);
+
+      return {
+        x: centerX + point.x,
+        y: centerY + point.y
+      };
+    }
+
+    function getTextPoint(charIndex, textEl) {
+      const rect = textEl.getBoundingClientRect();
+      const charsPerLine = Math.max(10, Math.floor((rect.width - 28) / 16));
+      const row = Math.floor(charIndex / charsPerLine);
+      const col = charIndex % charsPerLine;
+
+      return {
+        x: rect.right - 18 - (col * 13),
+        y: rect.top + 24 + (row * 22)
+      };
+    }
+
+    function flyLetterToOutput(letter, startPoint, endPoint, token, durationMs = null, withImpact = true) {
+      return new Promise((resolve) => {
+        if (token !== runToken) {
+          resolve();
+          return;
+        }
+
+        const chip = document.createElement("div");
+        chip.className = "flying-letter";
+        chip.textContent = letter;
+        chip.style.left = `${startPoint.x}px`;
+        chip.style.top = `${startPoint.y}px`;
+        chip.style.setProperty("--dx", `${endPoint.x - startPoint.x}px`);
+        chip.style.setProperty("--dy", `${endPoint.y - startPoint.y}px`);
+        const distance = Math.hypot(endPoint.x - startPoint.x, endPoint.y - startPoint.y);
+        const duration = durationMs === null
+          ? Math.round(Math.min(1700, Math.max(960, 780 + (distance * 1.15))))
+          : durationMs;
+        const arcSize = Math.round(Math.min(160, Math.max(42, distance * 0.26)));
+        chip.style.setProperty("--fly-duration", `${duration}ms`);
+        chip.style.setProperty("--arc", `${arcSize}px`);
+
+        document.body.appendChild(chip);
+
+        requestAnimationFrame(() => {
+          chip.classList.add("go");
+        });
+
+        chip.addEventListener("animationend", () => {
+          chip.remove();
+          if (withImpact) {
+            flashOutputPoint(endPoint, token);
+          }
+          resolve();
+        }, { once: true });
+      });
+    }
+
+    function morphLetterAcrossWheel(sourceChar, targetChar, sourcePoint, targetPoint, token, profile) {
+      return new Promise((resolve) => {
+        if (token !== runToken) {
+          resolve();
+          return;
+        }
+
+        const morphDuration = profile ? profile.wheelMorphMs : 780;
+        const settleDuration = profile ? profile.wheelSettleMs : 280;
+        if (morphDuration <= 0) {
+          resolve();
+          return;
+        }
+
+        const shellRect = wheelShellEl.getBoundingClientRect();
+        const centerPoint = {
+          x: shellRect.left + (shellRect.width / 2),
+          y: shellRect.top + (shellRect.height / 2)
+        };
+        const midPoint = {
+          x: (sourcePoint.x + targetPoint.x) / 2,
+          y: (sourcePoint.y + targetPoint.y) / 2
+        };
+        const controlPoint = {
+          x: midPoint.x + ((centerPoint.x - midPoint.x) * 0.58),
+          y: midPoint.y + ((centerPoint.y - midPoint.y) * 0.58)
+        };
+
+        const chip = document.createElement("div");
+        chip.className = "morph-letter";
+        chip.textContent = sourceChar;
+        chip.style.left = `${sourcePoint.x}px`;
+        chip.style.top = `${sourcePoint.y}px`;
+        document.body.appendChild(chip);
+
+        const quadPoint = (t) => {
+          const oneMinus = 1 - t;
+          return {
+            x: (oneMinus * oneMinus * sourcePoint.x) + (2 * oneMinus * t * controlPoint.x) + (t * t * targetPoint.x),
+            y: (oneMinus * oneMinus * sourcePoint.y) + (2 * oneMinus * t * controlPoint.y) + (t * t * targetPoint.y)
+          };
+        };
+
+        const startTime = performance.now();
+        let switched = false;
+
+        const animateTravel = (now) => {
+          if (token !== runToken) {
+            chip.remove();
+            resolve();
+            return;
+          }
+
+          const progress = Math.min(1, (now - startTime) / morphDuration);
+          const t = easeInOutSine(progress);
+          const point = quadPoint(t);
+
+          if (!switched && progress >= 0.5) {
+            chip.textContent = targetChar;
+            chip.classList.add("to-target");
+            switched = true;
+          }
+
+          let scale;
+          if (progress < 0.55) {
+            scale = 1.04 + ((progress / 0.55) * 1.55);
+          } else {
+            scale = 2.59 - (((progress - 0.55) / 0.45) * 0.35);
+          }
+
+          const wobble = Math.sin(progress * Math.PI * 2) * scaleByWheel(3.2);
+          chip.style.left = `${point.x}px`;
+          chip.style.top = `${point.y + wobble}px`;
+          chip.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+          if (progress < 1) {
+            requestAnimationFrame(animateTravel);
+            return;
+          }
+
+          const settleStart = performance.now();
+          const animateSettle = (settleNow) => {
+            if (token !== runToken) {
+              chip.remove();
+              resolve();
+              return;
+            }
+
+            const settleProgress = Math.min(1, (settleNow - settleStart) / settleDuration);
+            const settleT = easeOutCubic(settleProgress);
+            const settleScale = 2.24 - (1.2 * settleT);
+            const bob = Math.sin((1 - settleProgress) * Math.PI) * scaleByWheel(4);
+
+            chip.style.left = `${targetPoint.x}px`;
+            chip.style.top = `${targetPoint.y - bob}px`;
+            chip.style.transform = `translate(-50%, -50%) scale(${settleScale})`;
+
+            if (settleProgress < 1) {
+              requestAnimationFrame(animateSettle);
+            } else {
+              chip.remove();
+              resolve();
+            }
+          };
+
+          requestAnimationFrame(animateSettle);
+        };
+
+        requestAnimationFrame(animateTravel);
+      });
+    }
+
+    function setWheelRotationFromShift(effectiveShift, animated = true, speedScale = 1) {
+      const targetEquivalent = -(mod(effectiveShift, ALPHABET.length) * STEP_ANGLE);
+      let delta = ((targetEquivalent - wheelRotationDeg + 540) % 360) - 180;
+      let duration = 0;
+
+      if (!animated) {
+        delta = targetEquivalent - wheelRotationDeg;
+      } else {
+        duration = Math.round((1280 + (Math.abs(delta) * 5.2)) * speedScale);
+        innerRotorEl.style.setProperty("--rot-ms", `${duration}ms`);
+      }
+
+      wheelRotationDeg += delta;
+
+      if (!animated) {
+        innerRotorEl.classList.add("no-transition");
+      }
+
+      innerRotorEl.style.transform = `rotate(${wheelRotationDeg}deg)`;
+
+      if (!animated) {
+        requestAnimationFrame(() => {
+          innerRotorEl.classList.remove("no-transition");
+        });
+      }
+
+      if (activeSourceIndex !== null && activeTargetIndex !== null) {
+        positionMarkers(activeSourceIndex, activeTargetIndex, activeDirection);
+      }
+
+      return duration;
+    }
+
+    function setBusy(isBusy) {
+      encryptBtn.disabled = isBusy;
+      decryptBtn.disabled = isBusy;
+      copyBtn.disabled = isBusy;
+      shiftEl.disabled = isBusy;
+      speedRangeEl.disabled = isBusy;
+      inputTextEl.disabled = isBusy;
+      outputTextEl.disabled = isBusy;
+    }
+
+    function buildTransformation(direction, sourceText) {
+      const inputChars = [...(sourceText || "")];
+      const shift = parseShift();
+      const effectiveShift = direction === "decrypt" ? -shift : shift;
+
+      const transformedBase = inputChars.map((char) => shiftChar(char, effectiveShift));
+      const outputChars = [...applyFinalFormsAtWordEnds(transformedBase.join(""))];
+
+      const steps = inputChars.map((inChar, index) => {
+        const outChar = outputChars[index];
+        const sourceIndex = alphabetIndex.get(normalizeFinalLetter(inChar));
+        const targetIndex = alphabetIndex.get(normalizeFinalLetter(outChar));
+
+        return {
+          inChar,
+          outChar,
+          sourceIndex,
+          targetIndex
+        };
+      });
+
+      const changedCount = steps.reduce((acc, step) => acc + (step.inChar !== step.outChar ? 1 : 0), 0);
+
+      return {
+        shift,
+        effectiveShift,
+        steps,
+        changedCount
+      };
+    }
+
+    async function animateStep(step, outputIndex, sourceIndex, token, sourceTextEl, targetTextEl, profile, direction) {
+      const rings = getRingsForDirection(direction);
+      highlightWheelMapping(step.sourceIndex, step.targetIndex, direction);
+      finderFingerEl.classList.add("visible");
+      setFinderFingerToSource(step.sourceIndex, rings.sourceRing);
+
+      const sourceTextPoint = getTextPoint(sourceIndex, sourceTextEl);
+      const wheelSourcePoint = getWheelPointForIndex(step.sourceIndex, rings.sourceRing);
+
+      await flyLetterToOutput(
+        step.inChar,
+        sourceTextPoint,
+        wheelSourcePoint,
+        token,
+        profile.sourceToWheelMs,
+        false
+      );
+
+      await moveFinderFinger(step.sourceIndex, step.targetIndex, token, profile, direction);
+
+      if (token !== runToken) {
+        return;
+      }
+
+      const wheelTargetPoint = getWheelPointForIndex(step.targetIndex, rings.targetRing);
+      await morphLetterAcrossWheel(step.inChar, step.outChar, wheelSourcePoint, wheelTargetPoint, token, profile);
+
+      if (token !== runToken) {
+        return;
+      }
+
+      const targetNode = getRingNodes(rings.targetRing)[step.targetIndex];
+      if (targetNode) {
+        targetNode.classList.remove("burst");
+        void targetNode.offsetWidth;
+        targetNode.classList.add("burst");
+        setTimeout(() => targetNode.classList.remove("burst"), 760);
+      }
+
+      const startPoint = wheelTargetPoint;
+      const endPoint = getTextPoint(outputIndex, targetTextEl);
+      await flyLetterToOutput(step.outChar, startPoint, endPoint, token, profile.wheelToTextMs, true);
+    }
+
+    async function transformText(direction) {
+      const token = ++runToken;
+      const sourceTextEl = direction === "encrypt" ? inputTextEl : outputTextEl;
+      const targetTextEl = direction === "encrypt" ? outputTextEl : inputTextEl;
+      const profile = parseSpeedProfile();
+
+      setBusy(true);
+      clearFlyingLetters();
+      clearWheelHighlights();
+
+      targetTextEl.value = "";
+      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
+
+      try {
+        const { shift, effectiveShift, steps, changedCount } = buildTransformation(direction, sourceTextEl.value);
+        const actionName = direction === "encrypt" ? "הַצְפָּנָה" : "פִּעְנוּחַ";
+        activeDirection = direction;
+
+        wheelModeEl.textContent = `מַצָּב ${actionName} · הַזָּזָה ${shift}`;
+        statusTextEl.textContent = "מְסוֹבֵב אֶת הַגַּלְגַּל...";
+        wheelShellEl.dataset.mode = direction;
+
+        const rotateDuration = setWheelRotationFromShift(shift, true, profile.rotateScale);
+        await wait(rotateDuration + (profile.instant ? 0 : 220));
+
+        if (token !== runToken) {
+          return;
+        }
+
+        if (steps.length === 0) {
+          statusTextEl.textContent = direction === "encrypt"
+            ? "אֵין טֶקְסְט בַּתֵּיבָה הָעֶלְיוֹנָה"
+            : "אֵין טֶקְסְט בַּתֵּיבָה הַתַּחְתּוֹנָה";
+          return;
+        }
+
+        const animatePerLetter = !profile.instant && steps.length <= 28;
+        let changedSoFar = 0;
+
+        if (!animatePerLetter) {
+          statusTextEl.textContent = profile.instant
+            ? `מִיָּדִי: ${actionName}...`
+            : "טֶקְסְט אָרוֹךְ: מוֹד מָהִיר";
+        }
+
+        for (let i = 0; i < steps.length; i += 1) {
+          if (token !== runToken) {
+            return;
+          }
+
+          const step = steps[i];
+          const isHebrewStep = Number.isInteger(step.sourceIndex) && Number.isInteger(step.targetIndex);
+          const prevStep = i > 0 ? steps[i - 1] : null;
+          const prevSourceIndex = prevStep && Number.isInteger(prevStep.sourceIndex) ? prevStep.sourceIndex : null;
+          const sourceRing = getRingsForDirection(direction).sourceRing;
+
+          if (animatePerLetter) {
+            if (isHebrewStep) {
+              if (Number.isInteger(prevSourceIndex)) {
+                await moveFinderFingerOnEdge(prevSourceIndex, step.sourceIndex, token, profile, sourceRing);
+                if (token !== runToken) {
+                  return;
+                }
+              }
+
+              await animateStep(step, i, i, token, sourceTextEl, targetTextEl, profile, direction);
+            } else {
+              clearWheelHighlights();
+              await wait(profile.stepGapMs || 40);
+            }
+          } else if (isHebrewStep) {
+            highlightWheelMapping(step.sourceIndex, step.targetIndex, direction);
+          }
+
+          targetTextEl.value += step.outChar;
+          targetTextEl.scrollTop = targetTextEl.scrollHeight;
+
+          if (step.inChar !== step.outChar) {
+            changedSoFar += 1;
+          }
+
+          countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedSoFar}`;
+          statusTextEl.textContent = `מְעַבֵּד ${i + 1}/${steps.length}`;
+
+          if (animatePerLetter) {
+            await wait(isHebrewStep ? profile.stepGapMs : Math.round(profile.stepGapMs * 1.1));
+          }
+        }
+
+        if (token !== runToken) {
+          return;
+        }
+
+        lastResultFieldEl = targetTextEl;
+        countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedCount}`;
+        statusTextEl.textContent = `הֻשְׁלַם (${actionName}, הַזָּזָה ${shift})`;
+      } finally {
+        if (token === runToken) {
+          setBusy(false);
+        }
+      }
+    }
+
+    encryptBtn.addEventListener("click", () => {
+      transformText("encrypt");
+    });
+
+    decryptBtn.addEventListener("click", () => {
+      transformText("decrypt");
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastResultFieldEl.value);
+        statusTextEl.textContent = "הַתּוֹצָאָה הָאַחֲרוֹנָה הוּעְתְּקָה";
+      } catch {
+        statusTextEl.textContent = "הַהַעְתָּקָה נִכְשְׁלָה";
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      runToken += 1;
+      setBusy(false);
+      clearFlyingLetters();
+      clearWheelHighlights();
+      inputTextEl.value = "";
+      outputTextEl.value = "";
+      lastResultFieldEl = outputTextEl;
+      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
+      statusTextEl.textContent = "נֻקָּה";
+      wheelModeEl.textContent = "הַגַּלְגַּל מְיוּשָּׁר";
+      wheelShellEl.dataset.mode = "aligned";
+      setWheelRotationFromShift(0, true);
+      inputTextEl.focus();
+    });
+
+    inputTextEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        transformText("encrypt");
+      }
+    });
+
+    outputTextEl.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "enter") {
+        transformText("decrypt");
+      }
+    });
+
+    speedRangeEl.addEventListener("input", refreshSpeedPill);
+
+    window.addEventListener("resize", () => {
+      placeLetterNodes();
+    });
+
+    buildRingLetters(outerRingEl, outerLetterNodes);
+    buildRingLetters(innerRingEl, innerLetterNodes);
+    placeLetterNodes();
+    wheelShellEl.dataset.mode = "aligned";
+    refreshSpeedPill();
+    setWheelRotationFromShift(0, false);
+  </script>
+</body>
+</html>

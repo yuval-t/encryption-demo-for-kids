@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hebrew Transformation Table Cipher</title>
+  <title>צוֹפֶן טַבְלַת הֲמָרָה בְּעִבְרִית</title>
   <style>
     :root {
       --bg-a: #fff7e1;
@@ -26,6 +26,8 @@
       margin: 0;
       min-height: 100vh;
       font-family: "Rubik", "Heebo", "Noto Sans Hebrew", sans-serif;
+      direction: rtl;
+      text-align: right;
       color: var(--ink);
       background:
         radial-gradient(circle at 14% 18%, rgba(255, 202, 77, 0.26) 0%, transparent 34%),
@@ -38,6 +40,8 @@
 
     .app {
       width: min(1120px, 100%);
+      direction: rtl;
+      text-align: right;
       background: var(--panel);
       border: 1px solid var(--edge);
       border-radius: var(--radius);
@@ -72,7 +76,7 @@
 
     .switch-row {
       display: flex;
-      justify-content: flex-end;
+      justify-content: flex-start;
       margin-bottom: 10px;
     }
 
@@ -515,47 +519,47 @@
 <body>
   <main class="app">
     <div class="switch-row">
-      <a class="switch-link" href="index.html">Caesar Wheel Cipher ↗</a>
+      <a class="switch-link" href="caesar.html">צוֹפֶן גַּלְגַּל קֵיסָר ↗</a>
     </div>
-    <h1>Hebrew Transformation Table Cipher</h1>
+    <h1>צוֹפֶן טַבְלַת הֲמָרָה בְּעִבְרִית</h1>
     <p class="sub">
-      A substitution-table one-page app: each Hebrew letter maps to another letter using the table below. Final letters (<strong>ךםןףץ</strong>) are normalized as (<strong>כמנפצ</strong>) during transformation.
+      אֲפְלִיקַצְיָה חַד־דַּפִּית שֶׁל הֲמָרָה לְפִי טַבְלָה: כָּל אוֹת עִבְרִית מֻמְרֶת לְאוֹת אַחֶרֶת. אוֹתִיּוֹת סוֹפִיּוֹת (<strong>ךםןףץ</strong>) נֶחְשָׁבוֹת כְּמוֹ (<strong>כמנפצ</strong>) בַּהֲמָרָה.
     </p>
 
     <section class="grid">
       <div class="group">
-        <div class="group-title">Transformation Table</div>
+        <div class="group-title">טַבְלַת הֲמָרָה</div>
         <div class="row">
-          <label for="mappingInput">Cipher row (22 unique Hebrew letters):</label>
+          <label for="mappingInput">שׁוּרַת הַצּוֹפֶן (22 אוֹתִיּוֹת עִבְרִיּוֹת יְחִידוֹת):</label>
           <input id="mappingInput" dir="rtl" type="text" value="תשרקצפעסנמלכיטחזוהדגבא" spellcheck="false" />
-          <button id="applyMapBtn" class="ghost" type="button">Apply Table</button>
-          <button id="atbashBtn" class="ghost" type="button">Atbash</button>
-          <button id="identityBtn" class="ghost" type="button">Identity</button>
-          <button id="randomBtn" class="ghost" type="button">Random</button>
+          <button id="applyMapBtn" class="ghost" type="button">הַחֵל טַבְלָה</button>
+          <button id="atbashBtn" class="ghost" type="button">אַתְבַּ״שׁ</button>
+          <button id="identityBtn" class="ghost" type="button">זֵהוּת</button>
+          <button id="randomBtn" class="ghost" type="button">אַקְרָאִי</button>
         </div>
-        <div id="mapStatus" class="hint">Provide exactly 22 unique Hebrew letters from א..ת.</div>
+        <div id="mapStatus" class="hint">הַזֵּן בְּדִיּוּק 22 אוֹתִיּוֹת עִבְרִיּוֹת יְחִידוֹת מ־א עַד ת.</div>
       </div>
 
       <div class="group">
-        <div class="group-title">Controls</div>
+        <div class="group-title">בַּקָּרוֹת</div>
         <div class="row">
-          <button id="copyBtn" class="ghost" type="button">Copy Last Result</button>
-          <button id="clearBtn" class="ghost" type="button">Clear</button>
+          <button id="copyBtn" class="ghost" type="button">הַעְתֵּק תּוֹצָאָה אַחֲרוֹנָה</button>
+          <button id="clearBtn" class="ghost" type="button">נַקֵּה</button>
         </div>
         <div class="row" style="margin-top: 10px;">
-          <label for="speedRange">Animation speed:</label>
-          <span class="hint">Instant</span>
+          <label for="speedRange">מְהִירוּת הָאַנִּימַצְיָה:</label>
+          <span class="hint">מִיָּדִי</span>
           <input id="speedRange" type="range" min="0" max="100" value="46" />
-          <span class="hint">Slow</span>
-          <span id="speedPill" class="speed-pill">Balanced</span>
+          <span class="hint">אִטִּי</span>
+          <span id="speedPill" class="speed-pill">מְאוּזָּן</span>
         </div>
       </div>
 
-      <div class="group board" id="tableBoard" aria-label="Animated transformation table">
+      <div class="group board" id="tableBoard" aria-label="טַבְלַת הֲמָרָה מוּנְפָּשֶׁת">
         <div class="row-labels">
-          <span>Source Alphabet</span>
-          <span>Transforms To</span>
-          <span>Cipher Alphabet</span>
+          <span>אַלְפָּבֵית מָקוֹר</span>
+          <span>מוּמְרֶת לְ</span>
+          <span>אַלְפָּבֵית צוֹפֶן</span>
         </div>
         <svg class="flow-layer" id="flowLayer" aria-hidden="true">
           <defs>
@@ -576,20 +580,20 @@
       </div>
 
       <div class="group transfer-stack">
-        <label class="box-label" for="inputText">Top textbox (source for encrypt, destination for decrypt)</label>
-        <textarea id="inputText" dir="rtl" placeholder="טקסט עליון..."></textarea>
+        <label class="box-label" for="inputText">תֵּיבָה עֶלְיוֹנָה (מָקוֹר לְהַצְפָּנָה, יַעַד לְפִעְנוּחַ)</label>
+        <textarea id="inputText" dir="rtl" placeholder="טֶקְסְט עֶלְיוֹן..."></textarea>
 
         <div class="between-actions">
-          <button id="encryptBtn" class="primary direction-btn" type="button">Encrypt <span class="arrow">↓</span></button>
-          <button id="decryptBtn" class="primary direction-btn" type="button">Decrypt <span class="arrow">↑</span></button>
+          <button id="encryptBtn" class="primary direction-btn" type="button">הַצְפֵּן <span class="arrow">↓</span></button>
+          <button id="decryptBtn" class="primary direction-btn" type="button">פַּעְנֵחַ <span class="arrow">↑</span></button>
         </div>
 
-        <label class="box-label" for="outputText">Bottom textbox (destination for encrypt, source for decrypt)</label>
-        <textarea id="outputText" dir="rtl" placeholder="טקסט תחתון..."></textarea>
+        <label class="box-label" for="outputText">תֵּיבָה תַּחְתּוֹנָה (יַעַד לְהַצְפָּנָה, מָקוֹר לְפִעְנוּחַ)</label>
+        <textarea id="outputText" dir="rtl" placeholder="טֶקְסְט תַּחְתּוֹן..."></textarea>
 
         <div class="meta">
-          <span id="statusText">Ready</span>
-          <span id="countText">Changed letters: 0</span>
+          <span id="statusText">מוּכָן</span>
+          <span id="countText">אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0</span>
         </div>
       </div>
     </section>
@@ -681,7 +685,7 @@
       if (v <= 0) {
         return {
           instant: true,
-          label: "Instant",
+          label: "מִיָּדִי",
           sourceToMapMs: 0,
           beamMs: 0,
           flyMs: 0,
@@ -690,13 +694,13 @@
       }
 
       const factor = v / 100;
-      let label = "Fast";
+      let label = "מָהִיר";
       if (v >= 80) {
-        label = "Very Slow";
+        label = "אִטִּי מְאֹד";
       } else if (v >= 60) {
-        label = "Slow";
+        label = "אִטִּי";
       } else if (v >= 40) {
-        label = "Balanced";
+        label = "מְאוּזָּן";
       }
 
       return {
@@ -754,12 +758,12 @@
         .filter((char) => alphabetSet.has(char));
 
       if (chars.length !== ALPHABET.length) {
-        return { ok: false, reason: "Need exactly 22 Hebrew letters (א..ת)." };
+        return { ok: false, reason: "נִדְרָשׁוֹת בְּדִיּוּק 22 אוֹתִיּוֹת עִבְרִיּוֹת (א עַד ת)." };
       }
 
       const unique = new Set(chars);
       if (unique.size !== ALPHABET.length) {
-        return { ok: false, reason: "Each letter must appear once (no duplicates)." };
+        return { ok: false, reason: "כָּל אוֹת צְרִיכָה לְהוֹפִיעַ פַּעַם אַחַת (לְלֹא כְּפִילוּיוֹת)." };
       }
 
       return { ok: true, chars };
@@ -795,7 +799,7 @@
       renderRows();
 
       if (announce) {
-        setMapStatus("Transformation table updated.", "good");
+        setMapStatus("טַבְלַת הַהֲמָרָה עוּדְכְּנָה.", "good");
       }
     }
 
@@ -1121,27 +1125,28 @@
       clearHighlights();
       hideFlow();
       targetTextEl.value = "";
-      countTextEl.textContent = "Changed letters: 0";
+      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
 
       try {
         const profile = parseSpeedProfile();
         const { steps, changedCount } = buildTransformation(mode, sourceTextEl.value);
+        const modeLabel = mode === "encrypt" ? "הַצְפָּנָה" : "פִּעְנוּחַ";
 
         if (steps.length === 0) {
           statusTextEl.textContent = mode === "encrypt"
-            ? "No text in top textbox"
-            : "No text in bottom textbox";
+            ? "אֵין טֶקְסְט בַּתֵּיבָה הָעֶלְיוֹנָה"
+            : "אֵין טֶקְסְט בַּתֵּיבָה הַתַּחְתּוֹנָה";
           return;
         }
 
         const animatePerLetter = !profile.instant && steps.length <= 120;
 
         if (profile.instant) {
-          statusTextEl.textContent = `Instant ${mode}...`;
+          statusTextEl.textContent = `מִיָּדִי: ${modeLabel}...`;
         } else if (!animatePerLetter) {
-          statusTextEl.textContent = "Large text: smooth fast mode";
+          statusTextEl.textContent = "טֶקְסְט אָרוֹךְ: מוֹד מָהִיר";
         } else {
-          statusTextEl.textContent = `Animating ${mode}...`;
+          statusTextEl.textContent = `מַנְפִּישׁ: ${modeLabel}...`;
         }
 
         let changedSoFar = 0;
@@ -1175,8 +1180,8 @@
             changedSoFar += 1;
           }
 
-          countTextEl.textContent = `Changed letters: ${changedSoFar}`;
-          statusTextEl.textContent = `Processing ${i + 1}/${steps.length}`;
+          countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedSoFar}`;
+          statusTextEl.textContent = `מְעַבֵּד ${i + 1}/${steps.length}`;
         }
 
         if (token !== runToken) {
@@ -1184,8 +1189,8 @@
         }
 
         lastResultFieldEl = targetTextEl;
-        countTextEl.textContent = `Changed letters: ${changedCount}`;
-        statusTextEl.textContent = `Done (${mode})`;
+        countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedCount}`;
+        statusTextEl.textContent = `הֻשְׁלַם (${modeLabel})`;
       } finally {
         if (token === runToken) {
           setBusy(false);
@@ -1235,9 +1240,9 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(lastResultFieldEl.value);
-        statusTextEl.textContent = "Last result copied to clipboard";
+        statusTextEl.textContent = "הַתּוֹצָאָה הָאַחֲרוֹנָה הוּעְתְּקָה";
       } catch {
-        statusTextEl.textContent = "Clipboard copy failed";
+        statusTextEl.textContent = "הַהַעְתָּקָה נִכְשְׁלָה";
       }
     });
 
@@ -1248,8 +1253,8 @@
       outputTextEl.value = "";
       inputTextEl.value = "";
       lastResultFieldEl = outputTextEl;
-      countTextEl.textContent = "Changed letters: 0";
-      statusTextEl.textContent = "Cleared";
+      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
+      statusTextEl.textContent = "נֻקָּה";
       inputTextEl.focus();
     });
 
@@ -1282,7 +1287,7 @@
 
     setMapping(DEFAULT_MAPPING, false);
     refreshSpeedPill();
-    setMapStatus("Table ready. You can edit the cipher row or pick a preset.", "good");
+    setMapStatus("הַטַּבְלָה מוּכָנָה. אֶפְשָׁר לְעַרֵּךְ אֶת שׁוּרַת הַצּוֹפֶן אוֹ לִבְחֹר תַּבְנִית.", "good");
   </script>
 </body>
 </html>
