@@ -70,6 +70,39 @@
       line-height: 1.42;
     }
 
+    .switch-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .switch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #165b91;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(23, 61, 96, 0.16);
+      box-shadow: 0 8px 18px rgba(24, 56, 94, 0.12);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+    }
+
+    .switch-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(24, 56, 94, 0.16);
+      background: rgba(255, 255, 255, 0.97);
+    }
+
+    .switch-link:focus-visible {
+      outline: 2px solid rgba(15, 129, 153, 0.45);
+      outline-offset: 2px;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -472,11 +505,18 @@
       input[type="text"] {
         min-width: 0;
       }
+
+      .switch-row {
+        justify-content: center;
+      }
     }
   </style>
 </head>
 <body>
   <main class="app">
+    <div class="switch-row">
+      <a class="switch-link" href="index.html">Caesar Wheel Cipher ↗</a>
+    </div>
     <h1>Hebrew Transformation Table Cipher</h1>
     <p class="sub">
       A substitution-table one-page app: each Hebrew letter maps to another letter using the table below. Final letters (<strong>ךםןףץ</strong>) are normalized as (<strong>כמנפצ</strong>) during transformation.
