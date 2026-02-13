@@ -265,7 +265,7 @@
 
     .map-rows {
       display: grid;
-      gap: 8px;
+      gap: 3px;
       position: relative;
       z-index: 2;
       overflow-x: auto;
@@ -276,13 +276,13 @@
       display: grid;
       grid-template-columns: repeat(22, minmax(30px, 1fr));
       min-width: 760px;
-      gap: 6px;
+      gap: 4px;
       direction: rtl;
       align-items: center;
     }
 
     .map-cell {
-      min-height: 38px;
+      min-height: 34px;
       border-radius: 10px;
       border: 1px solid rgba(34, 58, 91, 0.2);
       background: rgba(255, 255, 255, 0.8);
@@ -313,15 +313,15 @@
 
     .map-arrow-row {
       min-width: 760px;
-      gap: 6px;
+      gap: 4px;
     }
 
     .map-arrow-cell {
-      min-height: 24px;
+      min-height: 16px;
       display: grid;
       place-items: center;
       color: #7085a0;
-      font-size: 1.06rem;
+      font-size: 0.98rem;
       font-weight: 700;
       user-select: none;
       transition: transform 180ms ease, color 180ms ease, text-shadow 180ms ease;
@@ -505,7 +505,208 @@
       }
     }
 
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .app {
+      height: calc(100dvh - 20px);
+      overflow: hidden;
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 6px;
+    }
+
+    .switch-row {
+      margin-bottom: 0;
+    }
+
+    .switch-link {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    h1 {
+      font-size: clamp(1.12rem, 1.9vw, 1.38rem);
+    }
+
+    .sub {
+      display: none;
+    }
+
+    .grid {
+      min-height: 0;
+      gap: 8px;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "mapping board"
+        "controls board"
+        "transfer board";
+    }
+
+    .grid > .group:nth-child(1) {
+      grid-area: mapping;
+    }
+
+    .grid > .group:nth-child(2) {
+      grid-area: controls;
+    }
+
+    .grid > .group.board {
+      grid-area: board;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .grid > .group.transfer-stack {
+      grid-area: transfer;
+      min-height: 0;
+    }
+
+    .group {
+      padding: 8px;
+    }
+
+    .group-title {
+      margin-bottom: 6px;
+      font-size: 0.93rem;
+    }
+
+    .row {
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.88rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      font-size: 0.9rem;
+      padding: 6px 8px;
+    }
+
+    input[type="range"] {
+      width: min(180px, 100%);
+    }
+
+    button {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+    }
+
+    .speed-pill {
+      font-size: 0.8rem;
+      padding: 3px 8px;
+    }
+
+    .board {
+      padding: 8px;
+    }
+
+    .row-labels {
+      gap: 4px;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .row-labels span {
+      padding: 3px 8px;
+    }
+
+    .map-rows {
+      gap: 2px;
+      padding-bottom: 0;
+    }
+
+    .map-row {
+      grid-template-columns: repeat(22, minmax(26px, 1fr));
+      min-width: 640px;
+      gap: 3px;
+    }
+
+    .map-cell {
+      min-height: 28px;
+      font-size: 0.98rem;
+    }
+
+    .map-arrow-cell {
+      min-height: 14px;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      min-height: 58px;
+      height: clamp(58px, 8.2dvh, 82px);
+      padding: 8px;
+      font-size: 0.92rem;
+      line-height: 1.32;
+      resize: none;
+    }
+
+    .transfer-stack .box-label {
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    .transfer-stack textarea {
+      min-height: 58px;
+    }
+
+    .between-actions {
+      margin: 6px 0;
+      gap: 8px;
+    }
+
+    .direction-btn {
+      min-width: 142px;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+    }
+
+    .meta {
+      margin-top: 2px;
+      font-size: 0.82rem;
+    }
+
     @media (max-width: 820px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        height: auto;
+        overflow: visible;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        grid-template-areas: none;
+      }
+
+      .grid > .group:nth-child(1),
+      .grid > .group:nth-child(2),
+      .grid > .group.board,
+      .grid > .group.transfer-stack {
+        grid-area: auto;
+      }
+
       input[type="text"] {
         min-width: 0;
       }
@@ -523,25 +724,25 @@
     </div>
     <h1>צוֹפֶן טַבְלַת הֲמָרָה בְּעִבְרִית</h1>
     <p class="sub">
-      אֲפְלִיקַצְיָה חַד־דַּפִּית שֶׁל הֲמָרָה לְפִי טַבְלָה: כָּל אוֹת עִבְרִית מֻמְרֶת לְאוֹת אַחֶרֶת. אוֹתִיּוֹת סוֹפִיּוֹת (<strong>ךםןףץ</strong>) נֶחְשָׁבוֹת כְּמוֹ (<strong>כמנפצ</strong>) בַּהֲמָרָה.
+      הַצְפָּנָה וּפִעְנוּחַ לְפִי טַבְלָה.
     </p>
 
     <section class="grid">
       <div class="group">
-        <div class="group-title">טַבְלַת הֲמָרָה</div>
+        <div class="group-title">טַבְלָה</div>
         <div class="row">
-          <label for="mappingInput">שׁוּרַת הַצּוֹפֶן (22 אוֹתִיּוֹת עִבְרִיּוֹת יְחִידוֹת):</label>
+          <label for="mappingInput">שׁוּרַת צוֹפֶן (22 אוֹתִיּוֹת):</label>
           <input id="mappingInput" dir="rtl" type="text" value="תשרקצפעסנמלכיטחזוהדגבא" spellcheck="false" />
           <button id="applyMapBtn" class="ghost" type="button">הַחֵל טַבְלָה</button>
           <button id="atbashBtn" class="ghost" type="button">אַתְבַּ״שׁ</button>
           <button id="identityBtn" class="ghost" type="button">זֵהוּת</button>
           <button id="randomBtn" class="ghost" type="button">אַקְרָאִי</button>
         </div>
-        <div id="mapStatus" class="hint">הַזֵּן בְּדִיּוּק 22 אוֹתִיּוֹת עִבְרִיּוֹת יְחִידוֹת מ־א עַד ת.</div>
+        <div id="mapStatus" class="hint"></div>
       </div>
 
       <div class="group">
-        <div class="group-title">בַּקָּרוֹת</div>
+        <div class="group-title">בַּקָּרָה</div>
         <div class="row">
           <button id="copyBtn" class="ghost" type="button">הַעְתֵּק תּוֹצָאָה אַחֲרוֹנָה</button>
           <button id="clearBtn" class="ghost" type="button">נַקֵּה</button>
@@ -580,7 +781,7 @@
       </div>
 
       <div class="group transfer-stack">
-        <label class="box-label" for="inputText">תֵּיבָה עֶלְיוֹנָה (מָקוֹר לְהַצְפָּנָה, יַעַד לְפִעְנוּחַ)</label>
+        <label class="box-label" for="inputText">תֵּיבָה עֶלְיוֹנָה</label>
         <textarea id="inputText" dir="rtl" placeholder="טֶקְסְט עֶלְיוֹן..."></textarea>
 
         <div class="between-actions">
@@ -588,12 +789,12 @@
           <button id="decryptBtn" class="primary direction-btn" type="button">פַּעְנֵחַ <span class="arrow">↑</span></button>
         </div>
 
-        <label class="box-label" for="outputText">תֵּיבָה תַּחְתּוֹנָה (יַעַד לְהַצְפָּנָה, מָקוֹר לְפִעְנוּחַ)</label>
+        <label class="box-label" for="outputText">תֵּיבָה תַּחְתּוֹנָה</label>
         <textarea id="outputText" dir="rtl" placeholder="טֶקְסְט תַּחְתּוֹן..."></textarea>
 
         <div class="meta">
-          <span id="statusText">מוּכָן</span>
-          <span id="countText">אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0</span>
+          <span id="statusText"></span>
+          <span id="countText">שִׁנּוּיִים: 0</span>
         </div>
       </div>
     </section>
@@ -758,12 +959,12 @@
         .filter((char) => alphabetSet.has(char));
 
       if (chars.length !== ALPHABET.length) {
-        return { ok: false, reason: "נִדְרָשׁוֹת בְּדִיּוּק 22 אוֹתִיּוֹת עִבְרִיּוֹת (א עַד ת)." };
+        return { ok: false, reason: "דְּרוּשׁוֹת 22 אוֹתִיּוֹת." };
       }
 
       const unique = new Set(chars);
       if (unique.size !== ALPHABET.length) {
-        return { ok: false, reason: "כָּל אוֹת צְרִיכָה לְהוֹפִיעַ פַּעַם אַחַת (לְלֹא כְּפִילוּיוֹת)." };
+        return { ok: false, reason: "יֵשׁ כְּפִילוּיוֹת." };
       }
 
       return { ok: true, chars };
@@ -799,7 +1000,7 @@
       renderRows();
 
       if (announce) {
-        setMapStatus("טַבְלַת הַהֲמָרָה עוּדְכְּנָה.", "good");
+        setMapStatus("עוּדְכַּן.", "good");
       }
     }
 
@@ -1125,28 +1326,27 @@
       clearHighlights();
       hideFlow();
       targetTextEl.value = "";
-      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
+      countTextEl.textContent = "שִׁנּוּיִים: 0";
 
       try {
         const profile = parseSpeedProfile();
         const { steps, changedCount } = buildTransformation(mode, sourceTextEl.value);
-        const modeLabel = mode === "encrypt" ? "הַצְפָּנָה" : "פִּעְנוּחַ";
 
         if (steps.length === 0) {
           statusTextEl.textContent = mode === "encrypt"
-            ? "אֵין טֶקְסְט בַּתֵּיבָה הָעֶלְיוֹנָה"
-            : "אֵין טֶקְסְט בַּתֵּיבָה הַתַּחְתּוֹנָה";
+            ? "אֵין טֶקְסְט עֶלְיוֹן"
+            : "אֵין טֶקְסְט תַּחְתּוֹן";
           return;
         }
 
         const animatePerLetter = !profile.instant && steps.length <= 120;
 
         if (profile.instant) {
-          statusTextEl.textContent = `מִיָּדִי: ${modeLabel}...`;
+          statusTextEl.textContent = "";
         } else if (!animatePerLetter) {
-          statusTextEl.textContent = "טֶקְסְט אָרוֹךְ: מוֹד מָהִיר";
+          statusTextEl.textContent = "";
         } else {
-          statusTextEl.textContent = `מַנְפִּישׁ: ${modeLabel}...`;
+          statusTextEl.textContent = "";
         }
 
         let changedSoFar = 0;
@@ -1180,8 +1380,8 @@
             changedSoFar += 1;
           }
 
-          countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedSoFar}`;
-          statusTextEl.textContent = `מְעַבֵּד ${i + 1}/${steps.length}`;
+          countTextEl.textContent = `שִׁנּוּיִים: ${changedSoFar}`;
+          statusTextEl.textContent = "";
         }
 
         if (token !== runToken) {
@@ -1189,8 +1389,8 @@
         }
 
         lastResultFieldEl = targetTextEl;
-        countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedCount}`;
-        statusTextEl.textContent = `הֻשְׁלַם (${modeLabel})`;
+        countTextEl.textContent = `שִׁנּוּיִים: ${changedCount}`;
+        statusTextEl.textContent = "";
       } finally {
         if (token === runToken) {
           setBusy(false);
@@ -1240,9 +1440,9 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(lastResultFieldEl.value);
-        statusTextEl.textContent = "הַתּוֹצָאָה הָאַחֲרוֹנָה הוּעְתְּקָה";
+        statusTextEl.textContent = "הוּעְתַּק";
       } catch {
-        statusTextEl.textContent = "הַהַעְתָּקָה נִכְשְׁלָה";
+        statusTextEl.textContent = "שְׁגִיאָה";
       }
     });
 
@@ -1253,8 +1453,8 @@
       outputTextEl.value = "";
       inputTextEl.value = "";
       lastResultFieldEl = outputTextEl;
-      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
-      statusTextEl.textContent = "נֻקָּה";
+      countTextEl.textContent = "שִׁנּוּיִים: 0";
+      statusTextEl.textContent = "";
       inputTextEl.focus();
     });
 
@@ -1287,7 +1487,7 @@
 
     setMapping(DEFAULT_MAPPING, false);
     refreshSpeedPill();
-    setMapStatus("הַטַּבְלָה מוּכָנָה. אֶפְשָׁר לְעַרֵּךְ אֶת שׁוּרַת הַצּוֹפֶן אוֹ לִבְחֹר תַּבְנִית.", "good");
+    setMapStatus("", "neutral");
   </script>
 </body>
 </html>

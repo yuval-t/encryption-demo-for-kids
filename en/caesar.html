@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hebrew Caesar Cipher</title>
+  <title>English Caesar Cipher</title>
   <style>
     :root {
       --bg-start: #fff7d6;
@@ -25,7 +25,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Rubik", "Heebo", "Noto Sans Hebrew", sans-serif;
+      font-family: "Nunito", "Segoe UI", "Trebuchet MS", sans-serif;
       color: var(--ink);
       background:
         radial-gradient(circle at 20% 20%, rgba(255, 184, 0, 0.24) 0%, transparent 38%),
@@ -762,6 +762,145 @@
       }
     }
 
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .panel {
+      height: calc(100dvh - 20px);
+      overflow: hidden;
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto auto auto auto auto 1fr auto;
+      gap: 6px;
+    }
+
+    .switch-row {
+      margin-bottom: 0;
+    }
+
+    .switch-link {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    h1 {
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+    }
+
+    .sub {
+      display: none;
+    }
+
+    .controls {
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .shift-row,
+    .speed-row,
+    .actions {
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+    }
+
+    input[type="number"] {
+      width: 90px;
+      padding: 6px 8px;
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: min(200px, 100%);
+    }
+
+    .button {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .wheel-stage {
+      margin-bottom: 0;
+      padding: 8px;
+    }
+
+    .wheel-head {
+      font-size: 0.9rem;
+    }
+
+    .wheel-head small {
+      font-size: 0.79rem;
+    }
+
+    .wheel-area {
+      margin-top: 6px;
+    }
+
+    .wheel-shell {
+      width: min(40vh, 300px, 62vw);
+    }
+
+    .transfer-stack {
+      min-height: 0;
+    }
+
+    .transfer-stack .box-label {
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+    }
+
+    textarea {
+      min-height: 64px;
+      height: clamp(64px, 8.8dvh, 92px);
+      padding: 8px 10px;
+      font-size: 0.93rem;
+      line-height: 1.32;
+      resize: none;
+    }
+
+    .between-actions {
+      margin: 6px 0;
+      gap: 8px;
+    }
+
+    .direction-btn {
+      min-width: 146px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .meta {
+      margin-top: 0;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 900px), (max-height: 760px) {
+      body {
+        overflow: auto;
+      }
+
+      .panel {
+        height: auto;
+        overflow: visible;
+      }
+
+      .sub {
+        display: block;
+        margin: 8px 0 12px;
+        font-size: 0.9rem;
+      }
+    }
+
     @media (max-width: 700px) {
       .wheel-shell {
         width: min(92vw, 390px);
@@ -794,9 +933,9 @@
     <div class="switch-row">
       <a class="switch-link" href="transformation-table.html">Transformation Table Cipher ↗</a>
     </div>
-    <h1>Hebrew Caesar Cipher</h1>
+    <h1>English Caesar Cipher</h1>
     <p class="sub">
-      Encrypt or decrypt Hebrew text with a shift value. Final letters (<strong>ךםןףץ</strong>) are treated as their regular forms (<strong>כמנפצ</strong>) during transformation.
+      Encrypt or decrypt English text with a shift value from <strong>A-Z</strong>.
     </p>
 
     <section class="controls">
@@ -817,7 +956,7 @@
       </div>
     </section>
 
-    <section class="wheel-stage" aria-label="Animated Hebrew Caesar wheel">
+    <section class="wheel-stage" aria-label="Animated English Caesar wheel">
       <div class="wheel-head">
         <span>Animated Cipher Wheel</span>
         <small id="wheelMode">Wheel aligned</small>
@@ -853,7 +992,7 @@
 
     <section class="transfer-stack">
       <label class="box-label" for="inputText">Top textbox (source for encrypt, destination for decrypt)</label>
-      <textarea id="inputText" dir="rtl" placeholder="טקסט עליון..."></textarea>
+      <textarea id="inputText" dir="ltr" placeholder="Top text..."></textarea>
 
       <div class="between-actions">
         <button class="button primary direction-btn" id="encryptBtn" type="button">Encrypt <span class="arrow">↓</span></button>
@@ -861,7 +1000,7 @@
       </div>
 
       <label class="box-label" for="outputText">Bottom textbox (destination for encrypt, source for decrypt)</label>
-      <textarea id="outputText" dir="rtl" placeholder="טקסט תחתון..."></textarea>
+      <textarea id="outputText" dir="ltr" placeholder="Bottom text..."></textarea>
     </section>
 
     <div class="meta">
@@ -871,23 +1010,7 @@
   </main>
 
   <script>
-    const ALPHABET = [..."אבגדהוזחטיכלמנסעפצקרשת"];
-
-    const FINAL_TO_NORMAL = {
-      "ך": "כ",
-      "ם": "מ",
-      "ן": "נ",
-      "ף": "פ",
-      "ץ": "צ"
-    };
-
-    const NORMAL_TO_FINAL = {
-      "כ": "ך",
-      "מ": "ם",
-      "נ": "ן",
-      "פ": "ף",
-      "צ": "ץ"
-    };
+    const ALPHABET = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
     const START_ANGLE = -90;
     const STEP_ANGLE = 360 / ALPHABET.length;
@@ -897,7 +1020,6 @@
     const INNER_RADIUS_IN_ROTOR_RATIO = INNER_RADIUS_RATIO / (1 - (INNER_ROTOR_INSET_RATIO * 2));
 
     const alphabetIndex = new Map(ALPHABET.map((letter, index) => [letter, index]));
-    const hebrewLetterPattern = /[א-ת]/;
 
     const inputTextEl = document.getElementById("inputText");
     const outputTextEl = document.getElementById("outputText");
@@ -979,8 +1101,17 @@
       return 1 - ((1 - t) ** 3);
     }
 
-    function normalizeFinalLetter(char) {
-      return FINAL_TO_NORMAL[char] || char;
+    function normalizeAlphabetLetter(char) {
+      const upper = (char || "").toUpperCase();
+      return alphabetIndex.has(upper) ? upper : char;
+    }
+
+    function applyInputCase(inputChar, outputChar) {
+      const isLetter = inputChar.toLowerCase() !== inputChar.toUpperCase();
+      if (isLetter && inputChar === inputChar.toLowerCase()) {
+        return outputChar.toLowerCase();
+      }
+      return outputChar;
     }
 
     function parseShift() {
@@ -1035,35 +1166,15 @@
     }
 
     function shiftChar(char, shift) {
-      const normalized = normalizeFinalLetter(char);
+      const normalized = normalizeAlphabetLetter(char);
       const index = alphabetIndex.get(normalized);
 
       if (index === undefined) {
-        return normalized;
+        return char;
       }
 
       const shiftedIndex = mod(index + shift, ALPHABET.length);
-      return ALPHABET[shiftedIndex];
-    }
-
-    function applyFinalFormsAtWordEnds(text) {
-      const chars = [...text];
-
-      for (let i = 0; i < chars.length; i += 1) {
-        const current = chars[i];
-        const finalVersion = NORMAL_TO_FINAL[current];
-
-        if (!finalVersion) {
-          continue;
-        }
-
-        const nextChar = chars[i + 1];
-        if (!nextChar || !hebrewLetterPattern.test(nextChar)) {
-          chars[i] = finalVersion;
-        }
-      }
-
-      return chars.join("");
+      return applyInputCase(char, ALPHABET[shiftedIndex]);
     }
 
     function buildRingLetters(layer, storage) {
@@ -1420,9 +1531,10 @@
       const charsPerLine = Math.max(10, Math.floor((rect.width - 28) / 16));
       const row = Math.floor(charIndex / charsPerLine);
       const col = charIndex % charsPerLine;
+      const isRtl = getComputedStyle(textEl).direction === "rtl";
 
       return {
-        x: rect.right - 18 - (col * 13),
+        x: isRtl ? rect.right - 18 - (col * 13) : rect.left + 18 + (col * 13),
         y: rect.top + 24 + (row * 22)
       };
     }
@@ -1625,13 +1737,12 @@
       const shift = parseShift();
       const effectiveShift = direction === "decrypt" ? -shift : shift;
 
-      const transformedBase = inputChars.map((char) => shiftChar(char, effectiveShift));
-      const outputChars = [...applyFinalFormsAtWordEnds(transformedBase.join(""))];
+      const outputChars = inputChars.map((char) => shiftChar(char, effectiveShift));
 
       const steps = inputChars.map((inChar, index) => {
         const outChar = outputChars[index];
-        const sourceIndex = alphabetIndex.get(normalizeFinalLetter(inChar));
-        const targetIndex = alphabetIndex.get(normalizeFinalLetter(outChar));
+        const sourceIndex = alphabetIndex.get(normalizeAlphabetLetter(inChar));
+        const targetIndex = alphabetIndex.get(normalizeAlphabetLetter(outChar));
 
         return {
           inChar,
@@ -1746,13 +1857,13 @@
           }
 
           const step = steps[i];
-          const isHebrewStep = Number.isInteger(step.sourceIndex) && Number.isInteger(step.targetIndex);
+          const isAlphabetStep = Number.isInteger(step.sourceIndex) && Number.isInteger(step.targetIndex);
           const prevStep = i > 0 ? steps[i - 1] : null;
           const prevSourceIndex = prevStep && Number.isInteger(prevStep.sourceIndex) ? prevStep.sourceIndex : null;
           const sourceRing = getRingsForDirection(direction).sourceRing;
 
           if (animatePerLetter) {
-            if (isHebrewStep) {
+            if (isAlphabetStep) {
               if (Number.isInteger(prevSourceIndex)) {
                 await moveFinderFingerOnEdge(prevSourceIndex, step.sourceIndex, token, profile, sourceRing);
                 if (token !== runToken) {
@@ -1765,7 +1876,7 @@
               clearWheelHighlights();
               await wait(profile.stepGapMs || 40);
             }
-          } else if (isHebrewStep) {
+          } else if (isAlphabetStep) {
             highlightWheelMapping(step.sourceIndex, step.targetIndex, direction);
           }
 
@@ -1780,7 +1891,7 @@
           statusTextEl.textContent = `Processing ${i + 1}/${steps.length}`;
 
           if (animatePerLetter) {
-            await wait(isHebrewStep ? profile.stepGapMs : Math.round(profile.stepGapMs * 1.1));
+            await wait(isAlphabetStep ? profile.stepGapMs : Math.round(profile.stepGapMs * 1.1));
           }
         }
 

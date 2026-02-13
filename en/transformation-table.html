@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hebrew Transformation Table Cipher</title>
+  <title>English Transformation Table Cipher</title>
   <style>
     :root {
       --bg-a: #fff7e1;
@@ -25,7 +25,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: "Rubik", "Heebo", "Noto Sans Hebrew", sans-serif;
+      font-family: "Nunito", "Segoe UI", "Trebuchet MS", sans-serif;
       color: var(--ink);
       background:
         radial-gradient(circle at 14% 18%, rgba(255, 202, 77, 0.26) 0%, transparent 34%),
@@ -261,7 +261,7 @@
 
     .map-rows {
       display: grid;
-      gap: 8px;
+      gap: 3px;
       position: relative;
       z-index: 2;
       overflow-x: auto;
@@ -270,15 +270,15 @@
 
     .map-row {
       display: grid;
-      grid-template-columns: repeat(22, minmax(30px, 1fr));
-      min-width: 760px;
-      gap: 6px;
-      direction: rtl;
+      grid-template-columns: repeat(26, minmax(24px, 1fr));
+      min-width: 680px;
+      gap: 4px;
+      direction: ltr;
       align-items: center;
     }
 
     .map-cell {
-      min-height: 38px;
+      min-height: 34px;
       border-radius: 10px;
       border: 1px solid rgba(34, 58, 91, 0.2);
       background: rgba(255, 255, 255, 0.8);
@@ -308,16 +308,16 @@
     }
 
     .map-arrow-row {
-      min-width: 760px;
-      gap: 6px;
+      min-width: 680px;
+      gap: 4px;
     }
 
     .map-arrow-cell {
-      min-height: 24px;
+      min-height: 16px;
       display: grid;
       place-items: center;
       color: #7085a0;
-      font-size: 1.06rem;
+      font-size: 0.98rem;
       font-weight: 700;
       user-select: none;
       transition: transform 180ms ease, color 180ms ease, text-shadow 180ms ease;
@@ -501,7 +501,208 @@
       }
     }
 
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .app {
+      height: calc(100dvh - 20px);
+      overflow: hidden;
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 6px;
+    }
+
+    .switch-row {
+      margin-bottom: 0;
+    }
+
+    .switch-link {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    h1 {
+      font-size: clamp(1.12rem, 1.9vw, 1.38rem);
+    }
+
+    .sub {
+      display: none;
+    }
+
+    .grid {
+      min-height: 0;
+      gap: 8px;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "mapping board"
+        "controls board"
+        "transfer board";
+    }
+
+    .grid > .group:nth-child(1) {
+      grid-area: mapping;
+    }
+
+    .grid > .group:nth-child(2) {
+      grid-area: controls;
+    }
+
+    .grid > .group.board {
+      grid-area: board;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .grid > .group.transfer-stack {
+      grid-area: transfer;
+      min-height: 0;
+    }
+
+    .group {
+      padding: 8px;
+    }
+
+    .group-title {
+      margin-bottom: 6px;
+      font-size: 0.93rem;
+    }
+
+    .row {
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.88rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      font-size: 0.9rem;
+      padding: 6px 8px;
+    }
+
+    input[type="range"] {
+      width: min(180px, 100%);
+    }
+
+    button {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+    }
+
+    .speed-pill {
+      font-size: 0.8rem;
+      padding: 3px 8px;
+    }
+
+    .board {
+      padding: 8px;
+    }
+
+    .row-labels {
+      gap: 4px;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+    }
+
+    .row-labels span {
+      padding: 3px 8px;
+    }
+
+    .map-rows {
+      gap: 2px;
+      padding-bottom: 0;
+    }
+
+    .map-row {
+      grid-template-columns: repeat(26, minmax(21px, 1fr));
+      min-width: 560px;
+      gap: 3px;
+    }
+
+    .map-cell {
+      min-height: 28px;
+      font-size: 0.98rem;
+    }
+
+    .map-arrow-cell {
+      min-height: 14px;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      min-height: 58px;
+      height: clamp(58px, 8.2dvh, 82px);
+      padding: 8px;
+      font-size: 0.92rem;
+      line-height: 1.32;
+      resize: none;
+    }
+
+    .transfer-stack .box-label {
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    .transfer-stack textarea {
+      min-height: 58px;
+    }
+
+    .between-actions {
+      margin: 6px 0;
+      gap: 8px;
+    }
+
+    .direction-btn {
+      min-width: 142px;
+      font-size: 0.9rem;
+      padding: 8px 10px;
+    }
+
+    .meta {
+      margin-top: 4px;
+      font-size: 0.82rem;
+    }
+
     @media (max-width: 820px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        height: auto;
+        overflow: visible;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        grid-template-areas: none;
+      }
+
+      .grid > .group:nth-child(1),
+      .grid > .group:nth-child(2),
+      .grid > .group.board,
+      .grid > .group.transfer-stack {
+        grid-area: auto;
+      }
+
       input[type="text"] {
         min-width: 0;
       }
@@ -517,23 +718,23 @@
     <div class="switch-row">
       <a class="switch-link" href="caesar.html">Caesar Wheel Cipher ↗</a>
     </div>
-    <h1>Hebrew Transformation Table Cipher</h1>
+    <h1>English Transformation Table Cipher</h1>
     <p class="sub">
-      A substitution-table one-page app: each Hebrew letter maps to another letter using the table below. Final letters (<strong>ךםןףץ</strong>) are normalized as (<strong>כמנפצ</strong>) during transformation.
+      A substitution-table one-page app: each English letter maps to another letter.
     </p>
 
     <section class="grid">
       <div class="group">
         <div class="group-title">Transformation Table</div>
         <div class="row">
-          <label for="mappingInput">Cipher row (22 unique Hebrew letters):</label>
-          <input id="mappingInput" dir="rtl" type="text" value="תשרקצפעסנמלכיטחזוהדגבא" spellcheck="false" />
+          <label for="mappingInput">Cipher row (26 unique English letters):</label>
+          <input id="mappingInput" dir="ltr" type="text" value="ZYXWVUTSRQPONMLKJIHGFEDCBA" spellcheck="false" />
           <button id="applyMapBtn" class="ghost" type="button">Apply Table</button>
           <button id="atbashBtn" class="ghost" type="button">Atbash</button>
           <button id="identityBtn" class="ghost" type="button">Identity</button>
           <button id="randomBtn" class="ghost" type="button">Random</button>
         </div>
-        <div id="mapStatus" class="hint">Provide exactly 22 unique Hebrew letters from א..ת.</div>
+        <div id="mapStatus" class="hint">Provide exactly 26 unique letters from A..Z.</div>
       </div>
 
       <div class="group">
@@ -569,15 +770,15 @@
           <circle id="flowOrb" class="flow-orb" r="6" fill="rgba(84,176,255,0.98)"></circle>
         </svg>
         <div class="map-rows">
-          <div id="plainRow" class="map-row" dir="rtl"></div>
-          <div id="arrowRow" class="map-row map-arrow-row" dir="rtl"></div>
-          <div id="cipherRow" class="map-row" dir="rtl"></div>
+          <div id="plainRow" class="map-row" dir="ltr"></div>
+          <div id="arrowRow" class="map-row map-arrow-row" dir="ltr"></div>
+          <div id="cipherRow" class="map-row" dir="ltr"></div>
         </div>
       </div>
 
       <div class="group transfer-stack">
         <label class="box-label" for="inputText">Top textbox (source for encrypt, destination for decrypt)</label>
-        <textarea id="inputText" dir="rtl" placeholder="טקסט עליון..."></textarea>
+        <textarea id="inputText" dir="ltr" placeholder="Top text..."></textarea>
 
         <div class="between-actions">
           <button id="encryptBtn" class="primary direction-btn" type="button">Encrypt <span class="arrow">↓</span></button>
@@ -585,7 +786,7 @@
         </div>
 
         <label class="box-label" for="outputText">Bottom textbox (destination for encrypt, source for decrypt)</label>
-        <textarea id="outputText" dir="rtl" placeholder="טקסט תחתון..."></textarea>
+        <textarea id="outputText" dir="ltr" placeholder="Bottom text..."></textarea>
 
         <div class="meta">
           <span id="statusText">Ready</span>

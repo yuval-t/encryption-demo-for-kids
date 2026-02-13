@@ -766,6 +766,145 @@
       }
     }
 
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      height: 100dvh;
+      overflow: hidden;
+      padding: 10px;
+    }
+
+    .panel {
+      height: calc(100dvh - 20px);
+      overflow: hidden;
+      padding: 12px;
+      display: grid;
+      grid-template-rows: auto auto auto auto auto 1fr auto;
+      gap: 6px;
+    }
+
+    .switch-row {
+      margin-bottom: 0;
+    }
+
+    .switch-link {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    h1 {
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+    }
+
+    .sub {
+      display: none;
+    }
+
+    .controls {
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .shift-row,
+    .speed-row,
+    .actions {
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+    }
+
+    input[type="number"] {
+      width: 90px;
+      padding: 6px 8px;
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: min(200px, 100%);
+    }
+
+    .button {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .wheel-stage {
+      margin-bottom: 0;
+      padding: 8px;
+    }
+
+    .wheel-head {
+      font-size: 0.9rem;
+    }
+
+    .wheel-head small {
+      font-size: 0.79rem;
+    }
+
+    .wheel-area {
+      margin-top: 6px;
+    }
+
+    .wheel-shell {
+      width: min(40vh, 300px, 62vw);
+    }
+
+    .transfer-stack {
+      min-height: 0;
+    }
+
+    .transfer-stack .box-label {
+      margin-bottom: 4px;
+      font-size: 0.86rem;
+    }
+
+    textarea {
+      min-height: 64px;
+      height: clamp(64px, 8.8dvh, 92px);
+      padding: 8px 10px;
+      font-size: 0.93rem;
+      line-height: 1.32;
+      resize: none;
+    }
+
+    .between-actions {
+      margin: 6px 0;
+      gap: 8px;
+    }
+
+    .direction-btn {
+      min-width: 146px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .meta {
+      margin-top: 0;
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 900px), (max-height: 760px) {
+      body {
+        overflow: auto;
+      }
+
+      .panel {
+        height: auto;
+        overflow: visible;
+      }
+
+      .sub {
+        display: block;
+        margin: 8px 0 12px;
+        font-size: 0.9rem;
+      }
+    }
+
     @media (max-width: 700px) {
       .wheel-shell {
         width: min(92vw, 390px);
@@ -800,7 +939,7 @@
     </div>
     <h1>צוֹפֶן קֵיסָר בְּעִבְרִית</h1>
     <p class="sub">
-      הַצְפֵּן אוֹ פַּעְנֵחַ טֶקְסְט עִבְרִי בְּאֶמְצָעוּת הַזָּזָה. אוֹתִיּוֹת סוֹפִיּוֹת (<strong>ךםןףץ</strong>) נֶחְשָׁבוֹת כְּמוֹ (<strong>כמנפצ</strong>) בַּהֲמָרָה.
+      הַצְפָּנָה וּפִעְנוּחַ.
     </p>
 
     <section class="controls">
@@ -824,7 +963,7 @@
     <section class="wheel-stage" aria-label="גַּלְגַּל קֵיסָר מוּנְפָּשׁ">
       <div class="wheel-head">
         <span>גַּלְגַּל צוֹפֶן מוּנְפָּשׁ</span>
-        <small id="wheelMode">הַגַּלְגַּל מְיוּשָּׁר</small>
+        <small id="wheelMode"></small>
       </div>
       <div class="wheel-area">
         <div class="wheel-shell" id="wheelShell" aria-hidden="true">
@@ -856,7 +995,7 @@
     </section>
 
     <section class="transfer-stack">
-      <label class="box-label" for="inputText">תֵּיבָה עֶלְיוֹנָה (מָקוֹר לְהַצְפָּנָה, יַעַד לְפִעְנוּחַ)</label>
+      <label class="box-label" for="inputText">תֵּיבָה עֶלְיוֹנָה</label>
       <textarea id="inputText" dir="rtl" placeholder="טֶקְסְט עֶלְיוֹן..."></textarea>
 
       <div class="between-actions">
@@ -864,13 +1003,13 @@
         <button class="button primary direction-btn" id="decryptBtn" type="button">פַּעְנֵחַ <span class="arrow">↑</span></button>
       </div>
 
-      <label class="box-label" for="outputText">תֵּיבָה תַּחְתּוֹנָה (יַעַד לְהַצְפָּנָה, מָקוֹר לְפִעְנוּחַ)</label>
+      <label class="box-label" for="outputText">תֵּיבָה תַּחְתּוֹנָה</label>
       <textarea id="outputText" dir="rtl" placeholder="טֶקְסְט תַּחְתּוֹן..."></textarea>
     </section>
 
     <div class="meta">
-      <span id="statusText">מוּכָן</span>
-      <span id="countText">אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0</span>
+      <span id="statusText"></span>
+      <span id="countText">שִׁנּוּיִים: 0</span>
     </div>
   </main>
 
@@ -1710,15 +1849,14 @@
       clearWheelHighlights();
 
       targetTextEl.value = "";
-      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
+      countTextEl.textContent = "שִׁנּוּיִים: 0";
 
       try {
         const { shift, effectiveShift, steps, changedCount } = buildTransformation(direction, sourceTextEl.value);
-        const actionName = direction === "encrypt" ? "הַצְפָּנָה" : "פִּעְנוּחַ";
         activeDirection = direction;
 
-        wheelModeEl.textContent = `מַצָּב ${actionName} · הַזָּזָה ${shift}`;
-        statusTextEl.textContent = "מְסוֹבֵב אֶת הַגַּלְגַּל...";
+        wheelModeEl.textContent = `הַזָּזָה ${shift}`;
+        statusTextEl.textContent = "";
         wheelShellEl.dataset.mode = direction;
 
         const rotateDuration = setWheelRotationFromShift(shift, true, profile.rotateScale);
@@ -1730,8 +1868,8 @@
 
         if (steps.length === 0) {
           statusTextEl.textContent = direction === "encrypt"
-            ? "אֵין טֶקְסְט בַּתֵּיבָה הָעֶלְיוֹנָה"
-            : "אֵין טֶקְסְט בַּתֵּיבָה הַתַּחְתּוֹנָה";
+            ? "אֵין טֶקְסְט עֶלְיוֹן"
+            : "אֵין טֶקְסְט תַּחְתּוֹן";
           return;
         }
 
@@ -1739,9 +1877,7 @@
         let changedSoFar = 0;
 
         if (!animatePerLetter) {
-          statusTextEl.textContent = profile.instant
-            ? `מִיָּדִי: ${actionName}...`
-            : "טֶקְסְט אָרוֹךְ: מוֹד מָהִיר";
+          statusTextEl.textContent = "";
         }
 
         for (let i = 0; i < steps.length; i += 1) {
@@ -1780,8 +1916,8 @@
             changedSoFar += 1;
           }
 
-          countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedSoFar}`;
-          statusTextEl.textContent = `מְעַבֵּד ${i + 1}/${steps.length}`;
+          countTextEl.textContent = `שִׁנּוּיִים: ${changedSoFar}`;
+          statusTextEl.textContent = "";
 
           if (animatePerLetter) {
             await wait(isHebrewStep ? profile.stepGapMs : Math.round(profile.stepGapMs * 1.1));
@@ -1793,8 +1929,8 @@
         }
 
         lastResultFieldEl = targetTextEl;
-        countTextEl.textContent = `אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: ${changedCount}`;
-        statusTextEl.textContent = `הֻשְׁלַם (${actionName}, הַזָּזָה ${shift})`;
+        countTextEl.textContent = `שִׁנּוּיִים: ${changedCount}`;
+        statusTextEl.textContent = "";
       } finally {
         if (token === runToken) {
           setBusy(false);
@@ -1813,9 +1949,9 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(lastResultFieldEl.value);
-        statusTextEl.textContent = "הַתּוֹצָאָה הָאַחֲרוֹנָה הוּעְתְּקָה";
+        statusTextEl.textContent = "הוּעְתַּק";
       } catch {
-        statusTextEl.textContent = "הַהַעְתָּקָה נִכְשְׁלָה";
+        statusTextEl.textContent = "שְׁגִיאָה";
       }
     });
 
@@ -1827,9 +1963,9 @@
       inputTextEl.value = "";
       outputTextEl.value = "";
       lastResultFieldEl = outputTextEl;
-      countTextEl.textContent = "אוֹתִיּוֹת שֶׁהִשְׁתַּנּוּ: 0";
-      statusTextEl.textContent = "נֻקָּה";
-      wheelModeEl.textContent = "הַגַּלְגַּל מְיוּשָּׁר";
+      countTextEl.textContent = "שִׁנּוּיִים: 0";
+      statusTextEl.textContent = "";
+      wheelModeEl.textContent = "";
       wheelShellEl.dataset.mode = "aligned";
       setWheelRotationFromShift(0, true);
       inputTextEl.focus();
